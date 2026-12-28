@@ -1,0 +1,108 @@
+\section{When optimal certificates are disjoint}\label{sec:separation}
+
+Here queries have unit cost. Write $\mathrm{OPT}_{\ge}$, $\mathrm{OPT}_{=}$ and
+$\mathrm{OPT}_{\mathrm{set}}$ for the minimum numbers of queries proving, respectively,
+$D(S)\ge D(T)$, $D(S)=D(T)$ and $S=T$ for every possible $S$. Each stronger claim
+implies the preceding one, so these three numbers are nondecreasing. Do cheapest
+proofs of the stronger claims contain cheapest proofs of the weaker ones?
+
+\begin{corollary}\label{cor:separation}
+In the construction of Lemma~\ref{lem:embed} with $n\ge1$ intervals and minimum
+cover size $\tau$, we have $N=2k$ and
+\[
+ \mathrm{OPT}_{\ge}=\tau\le n\le k/2,\qquad
+ \mathrm{OPT}_{=}=k,\qquad
+ \mathrm{OPT}_{\mathrm{set}}=k+n.
+\]
+Every minimum lower-bound certificate consists only of core items. An equality
+certificate must query at least $k$ neutral items, and any $k$ of them suffice.
+In particular, every minimum lower-bound certificate is disjoint from every
+minimum equality certificate.
+\end{corollary}
+\begin{proof}
+There are $n+\kappa$ nonneutral items and $k+n$ neutral items, where
+$k=2n+\kappa$. By Lemma~\ref{lem:embed}, the core items of \emph{any} minimum
+lower-bound certificate form a cover. The certificate has size $\tau$, so it
+cannot contain anything else.
+
+All realized neutral scores exceed every nonneutral upper endpoint. Thus $k$
+queried neutrals guarantee total weight zero. Conversely, suppose fewer than
+$k$ neutrals have been queried, regardless of how many other items have been
+queried. Keep exactly $k-1$ neutrals at their realized scores, including all
+queried neutrals. Set the rest to their lower endpoints, below every nonneutral
+score, and leave all nonneutral scores at their realized values. This completion
+has exactly one nonneutral winner, of weight $-x$ or $y$. Its total differs
+from $D(T)=0$.
+
+Finally, pick any unqueried neutral and keep all other items at their realized
+scores. Moving that item from its lower to its upper endpoint changes its membership, since
+at least $k$ other neutrals remain and every neutral upper endpoint exceeds
+every realized neutral score. Hence identifying $T$ requires querying all
+$k+n$ neutrals, which also suffices.
+\end{proof}
+
+Consequently, if a minimum lower-bound certificate has already been disclosed,
+certifying equality still requires $k$ \emph{additional} queries. This concerns
+a minimum first stage. A larger first stage can choose queries that serve both
+claims.
+
+\paragraph{An arbitrarily large ratio on the hard family.}
+For any fixed integer $B\ge2$, the lower-bound budget problem remains NP-hard
+on instances with $N=2k$ and $\mathrm{OPT}_{=}\ge B\,\mathrm{OPT}_{\ge}>0$.
+Indeed, in Lemma~\ref{lem:embed} take
+$k=\max(2n+\kappa,Bn)$ and use $2k-n-\kappa$ neutrals in the same endpoint order.
+There are at least $k+n$ neutrals. In the reverse direction of that lemma at
+most $n$ queries are needed, the first two groups used to build $S$ have
+at most $2n+\kappa\le k$ members, and at least $k$ unqueried neutrals remain.
+Thus the minimum cover size is unchanged, and the equality proof above still
+gives $k$. Starting from graphs with at least one vertex ensures $\tau>0$,
+since the first full $H$ row has $3R$ heavy intervals and capacity $2Rb$.
+The enlargement is polynomial for fixed $B$. If desired, replace every item
+with a known score by a short interval with the score strictly inside, choosing
+disjoint neighbourhoods that avoid all other keys. The order of keys across items is unchanged,
+so the endpoint test preserves all possible sets after every query.
+
+\subsection{Two lists with a strict winner}\label{sec:lists-gap}
+The separation in query counts can also occur with the equally spaced weights
+of two lists, where both optimization problems are polynomial.
+
+\begin{proposition}\label{prop:lists-gap}
+For every $k\ge4$ there are two lists of size $k$ on $N=2k$ items with $D(T)=1$
+and
+\[
+  \mathrm{OPT}_{\ge}=1,\qquad \mathrm{OPT}_{=}=k-1,\qquad
+  \mathrm{OPT}_{\mathrm{set}}=2k-4 .
+\]
+The unique cheapest proof of a strict win is disjoint from every cheapest proof
+of the exact margin.
+\end{proposition}
+\begin{proof}
+Take $A=\{a,p\}\cup C$ and $B=\{b,m\}\cup C$, where $C$ consists of $k-2$
+of the $2k-4$ neutral items in the last row below. The remaining $k-2$ neutrals
+belong to neither list. Break all ties by any fixed priority.
+\[
+\begin{array}{@{}lrrr@{}}
+\toprule
+\text{Item} & d_i & [L_i,U_i] & s_i\\
+\midrule
+a & 1 &[11,13]&12\\
+b & -1 &[-1,1]&0\\
+p & 1 &[3,8]&7\\
+m & -1 &[4,6]&5\\
+\text{Each neutral} &0 &[2,10]&9\\
+\bottomrule
+\end{array}
+\]
+Here $a$ always wins a place and $b$ always loses. At the realized scores,
+$k-1$ neutrals join $a$, so $D(T)=1$. Revealing $p$ puts it above $m$ under
+all completions. Thus $m$ can never enter without $p$, proving $D(S)\ge1$.
+Revealing $k-1$ neutrals fixes the total at one.
+
+If fewer than $k-1$ neutrals have been revealed, keep exactly $k-2$ neutrals
+at $9$, including all those revealed, and set the rest to $2$. At their
+realized scores $p$ beats $m$ for the last place, giving total two. If $p$
+is unqueried, setting it to $3$ instead lets $m$ win, giving total zero.
+This proves both lower bounds and the claimed disjointness. Finally any one
+unqueried neutral can enter at $10$ or leave at $2$ with all other scores
+realized, so identifying $T$ requires and is achieved by revealing all neutrals.
+\end{proof}

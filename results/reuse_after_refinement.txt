@@ -1,0 +1,14 @@
+lower total 4200 {'yes': 3169, 'no': 1031} free 0 max trials 50
+lower ('dot', 32) 700 {'yes': 520, 'no': 180} free 0 max trials 50
+lower ('dot', 64) 700 {'yes': 424, 'no': 276} free 0 max trials 50
+lower ('dot', 96) 700 {'yes': 535, 'no': 165} free 0 max trials 36
+lower ('tree', 40) 700 {'yes': 656, 'no': 44} free 0 max trials 50
+lower ('tree', 80) 700 {'yes': 610, 'no': 90} free 0 max trials 50
+lower ('tree', 160) 700 {'no': 276, 'yes': 424} free 0 max trials 50
+sign total 4104 {'no': 830, 'yes': 3274} free 686 max trials 50
+sign ('dot', 32) 685 {'no': 127, 'yes': 558} free 25 max trials 50
+sign ('dot', 64) 685 {'no': 307, 'yes': 378} free 120 max trials 50
+sign ('dot', 96) 685 {'no': 101, 'yes': 584} free 405 max trials 2
+sign ('tree', 40) 683 {'yes': 611, 'no': 72} free 0 max trials 50
+sign ('tree', 80) 683 {'yes': 598, 'no': 85} free 0 max trials 50
+sign ('tree', 160) 683 {'yes': 545, 'no': 138} free 136 max trials 50

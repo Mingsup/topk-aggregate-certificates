@@ -1,0 +1,3 @@
+Theorem 1: 760246 cases, 0 wrong, nontrivial 655285 
+one set, any costs: 154630 cases, 0 wrong, nontrivial 35345 
+two sets, unit costs: 54820 cases, 0 wrong, nontrivial 13974 

@@ -1,0 +1,6 @@
+neutral items never serve both ends: 451 of 6753 instances change
+greedy picks never count at the upper end: 1365 of 6405 instances change
+only the largest p: 105 of 6826 instances change
+only one cell in the middle: 2117 of 6842 instances change
+ignores Phi_0: 4443 of 7016 instances change
+no control: 0 of 6686 instances change

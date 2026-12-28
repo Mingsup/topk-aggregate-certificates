@@ -1,0 +1,4 @@
+exact value, general weights: 100000 cases, 0 wrong, nontrivial 56119
+all query sets checked for the structural lemma: 6322968
+random cases also checked by low/true/high enumeration: 62743
+exhaustive binary grid cases at n=3: 5184, 0 wrong

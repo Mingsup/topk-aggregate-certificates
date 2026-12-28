@@ -1,0 +1,4 @@
+2/1: 80 instances, 3000 query patterns agree
+1/2: 80 instances, 3000 query patterns agree
+19/20: 80 instances, 3000 query patterns agree
+20/19: 80 instances, 3000 query patterns agree

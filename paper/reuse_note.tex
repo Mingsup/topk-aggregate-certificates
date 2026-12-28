@@ -1,0 +1,62 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15 \fi
+\begin{document}
+\begin{center}
+{\Large\bfseries Reusing a one-sided certificate for equality\par}
+\smallskip
+Supplement to \emph{Minimum Certificates for Top-$k$ Aggregates}\\
+Mingrui Li \quad 28 December 2026
+\end{center}
+\noindent
+This note uses the notation and numbering of the accompanying paper.
+It documents the two-list, unit-cost experiment in Section~9.
+We use the same saved score intervals and the same hindsight model throughout.
+
+\input{nesting.tex}
+
+\section{How large is the first-stage penalty?}
+
+For an instance without a nested pair, let
+$p=\min_{E\in\mathcal E} f(E)-f([N])$. This is the extra number of
+queries required \emph{at the first stage} if that proof must fit inside
+an optimal equality proof. The number of additional queries needed to
+complete a particular first-stage proof is a different quantity.
+The initial screen gives the per-instance bounds
+\[
+ \max\{1,f(U)-f([N])\}\le p\le f(E_0)-f([N]).
+\]
+The 1 follows from non-containment and integral costs. Taking medians
+preserves these inequalities. The last two columns below describe only
+the subset on which $f(U)=f(E_0)$, for which the screen determines $p$
+exactly. This subset need not represent all failures.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrcr@{}}
+\toprule
+& \multicolumn{3}{c}{All comparisons} & \multicolumn{2}{c}{Matching bounds on failures}\\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Target & Total & Failures & Median $p$ on failures & Count & Median $p$\\
+\midrule
+Tight bound & 4,200 & 1,031 & $[12,20]$ & 643 & 18\\
+Strict win & 4,104 & 830 & $[7,9]$ & 554 & 11\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Only 48 settings had a unique minimum equality proof. The strict-win
+denominator includes 686 settings where the empty set proves a win.
+The observations reuse the same 25 users and model pairs. These intervals
+bound sample medians deterministically and do not describe sampling error.
+
+\paragraph{Small-instance checks.}
+Enumeration on 20,000 random instances with $N\le8$, including 2,754 with
+multiple minimum equality proofs, agreed with the combinatorial procedure on
+all 37,400 targets. The integer formulation agreed on 3,759 targets tested,
+including all 68 left undecided by the initial screen in that check.
+\end{document}

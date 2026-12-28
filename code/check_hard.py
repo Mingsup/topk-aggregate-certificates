@@ -1,4 +1,5 @@
-"""Checks of the two reduction steps. python check_hard.py <seconds> <processes>"""
+"""Checks of the reduction. Use --fixed <workers> for the paper's fixed seed batches,
+or <seconds> <workers> for a time-limited smoke test."""
 import itertools
 import random
 import sys
@@ -19,15 +20,22 @@ def rand_cover(rng, m, x, y):
     g = int(np.gcd(x, y)); need = [0]
     for q in range(1, 2 * m):
         live = sum(h for s, e, h in iv if s < q <= e)
-        need.append(g * rng.randint(-1, live // g))
+        # Include demands between attainable multiples for non-coprime heights.
+        need.append(rng.randint(-g, live))
     return iv, need + [0]
+
+
+def running(sec, t0, completed):
+    if isinstance(sec,tuple):
+        return completed < sec[0]
+    return time.time() - t0 < sec
 
 
 def embed(seed, sec):
     """Step 2: fewest intervals that meet the demand = fewest queries, over all query sets of core and
     neutral items (neutral items are interchangeable, known items have nothing to query)."""
     rng = random.Random(seed); t0 = time.time(); n_ = bad = pos = 0
-    while time.time() - t0 < sec:
+    while running(sec,t0,n_):
         x, y = rng.choice(HEIGHTS); m = rng.randint(1, 6); iv, need = rand_cover(rng, m, x, y)
         I = H.cover_to_certificate(iv, need, x, y); l, t, u, d = (I[q] for q in "ltud")
         cover = np.array([[s < g <= e for g in range(2 * m + 1)] for s, e, _ in iv]) * np.array([h for *_, h in iv])[:, None]
@@ -45,21 +53,23 @@ def embed(seed, sec):
 
 def embed_ip(seed, sec):
     rng = random.Random(seed); t0 = time.time(); n_ = bad = pos = 0
-    while time.time() - t0 < sec:
+    skipped = 0
+    while running(sec,t0,n_+skipped):
         x, y = rng.choice(HEIGHTS[:6]); m = rng.randint(3, 7); iv, need = rand_cover(rng, m, x, y)
         I = H.cover_to_certificate(iv, need, x, y)
         kept = H.max_kept(iv, [sum(h for s, e, h in iv if s < g <= e) - need[g] for g in range(2 * m + 1)])
         got = milp.solve(*(I[q].tolist() for q in "ltu"), I["G"], I["d"].tolist(), I["k"], 0, W=[-x, 0, y])
         if got is None or kept is None:
+            skipped += 1
             continue
         n_ += 1; pos += kept < m; bad += got != m - kept
-    return "step 2, integer program on the whole instance", n_, bad, pos
+    return "step 2, integer program on the whole instance", n_, bad, pos, skipped
 
 
 def tests(seed, sec):
     """Step 1 with random test lists on 2-3 triples: the target is reached <=> a valid sequence exists."""
     rng = random.Random(seed); t0 = time.time(); n_ = bad = pos = 0
-    while time.time() - t0 < sec:
+    while running(sec,t0,n_):
         m = rng.choice([2, 2, 3]); a, b = rng.choice([(1, 2), (2, 3), (1, 5)]); T = []
         for _ in range(rng.randint(10, 45) if m == 2 else rng.randint(10, 60)):
             A, B = rng.sample(range(m), 2); T.append((A, rng.randint(1, 3), B, rng.randint(1, 3)))
@@ -94,7 +104,7 @@ def call(job):
 
 
 def whole(name, sec):
-    """The full step 1 for a graph, light = 1 and heavy = 2, decided by the integer programming solver."""
+    """The full step 1 for a graph, light = 1 and heavy = 2, decided by a state sweep."""
     n, e, col = GRAPHS[name]; t0 = time.time()
     iv, caps, full, snaps, cols = H.rows_to_cover(2 * n, H.tests_of_graph(n, e), 1, 2)
     got, most = H.target_reached(iv, caps, 4 * n, snaps, cols, n > 3)
@@ -102,15 +112,28 @@ def whole(name, sec):
 
 
 if __name__ == "__main__":
-    sec, pc = float(sys.argv[1]), int(sys.argv[2])
-    jobs = [(graphs, 0)] + [(whole, g) for g in GRAPHS] + [((embed, tests, embed_ip)[i % 3], 900 + i) for i in range(pc - 4)]
+    fixed, pc = sys.argv[1]=="--fixed", int(sys.argv[2])
+    jobs = [(graphs,0,0)] + [(whole,g,0) for g in GRAPHS]
+    if fixed:
+        # Neither the seed schedule nor the number of cases depends on worker speed.
+        for i in range(40):
+            jobs += [(embed,27000+3*i,(2000,)),(tests,27001+3*i,(500,)),
+                     (embed_ip,27002+3*i,(250,))]
+    else:
+        jobs.extend(((embed,tests,embed_ip)[i % 3],900+i,float(sys.argv[1])) for i in range(max(3,pc-4)))
     out = {}
     with Pool(pc) as p:
-        for x in p.imap_unordered(call, [(f, s, sec) for f, s in jobs]):
+        for i,x in enumerate(p.imap_unordered(call, jobs),1):
             out.setdefault(x[0], []).append(x)
+            if fixed and i % 20 == 0:
+                print(f"finished {i}/{len(jobs)} batches", flush=True)
             if x[0].startswith("step 1 for"):
                 print(x[0], flush=True)
     for name, y in out.items():
         if not name.startswith("step 1 for"):
             print(f"{name}: {sum(x[1] for x in y)} cases, {sum(x[2] for x in y)} wrong, nontrivial {sum(x[3] for x in y)}")
-    print("wrong in total", sum(x[2] for y in out.values() for x in y))
+    print("incomplete step 2 IP comparisons",sum(x[4] for y in out.values() for x in y if len(x)>4))
+    wrong = sum(x[2] for y in out.values() for x in y)
+    print("wrong in total", wrong)
+    if wrong:
+        raise SystemExit(1)

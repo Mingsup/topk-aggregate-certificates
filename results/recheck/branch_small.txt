@@ -1,0 +1,13 @@
+IP comparisons 3759
+branch no 102
+branch yes 37298
+instances 20000
+multiple optima 2754
+no 77
+query masks 1250788
+refined no 102
+refined yes 37298
+restricted comparisons 112200
+unresolved 68
+yes 37255
+all checks passed

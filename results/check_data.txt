@@ -1,0 +1,4 @@
+strict inequalities (lower < equality, equality < whole): {(True, True): 4192, (False, True): 4, (True, False): 4}
+dot 804600 finite intervals contain their scores, rank grids changed: 18 of 75
+tree 804600 finite intervals contain their scores, rank grids changed: 7 of 75
+changes after offset reversal, excluding timings: {'whole': 0, 'one': 0, 'D': 0, 'lower': 0, 'equality': 0, 'sign': 0}

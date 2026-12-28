@@ -1,0 +1,3 @@
+two sets, any costs, enumeration: 11451 cases, 0 wrong, nontrivial 4337 
+two sets, unit costs, integer program (15-40 items): 2946 cases, 0 wrong, nontrivial 1676 
+two sets, any costs, integer program (12-16 items): 1758 cases, 0 wrong, nontrivial 1159 

@@ -1,0 +1,6 @@
+K4 minus an edge: certificate with C = 632 queries from a colouring: 1 cases, 0 wrong, nontrivial 1
+Lemma 2, all claims, query sets with at most n items: 1303260 cases, 0 wrong, nontrivial 326476
+Lemma 2, choice of u and w: 72090 cases, 0 wrong, w >= y needed 34321
+Lemma 3 and on to certificates, random tests: 4268 cases, 0 wrong, no valid states 319
+triangle: certificate with C = 330 queries from a colouring: 1 cases, 0 wrong, nontrivial 1
+wrong in total 0

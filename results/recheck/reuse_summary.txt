@@ -1,0 +1,17 @@
+lower settings with no nested pair, by user: users 25 min 20 max 76
+reuse {'yes': 2894, 'unresolved': 420, 'no': 886}
+reuse_refined {'yes': 3165, 'no': 997, 'unresolved': 38}
+reuse_after_refinement {'yes': 3169, 'no': 1031}
+reuse_final {'yes': 3169, 'no': 1031}
+reuse_split {'yes': 3169, 'no': 1031}
+lower median penalty bounds 12 20 among 1031 failures
+lower matching union/first costs 643 median 18
+sign settings with no nested pair, by user: users 25 min 20 max 51
+reuse {'no': 655, 'yes': 2958, 'unresolved': 491}
+reuse_refined {'no': 824, 'yes': 3269, 'unresolved': 11}
+reuse_after_refinement {'no': 830, 'yes': 3274}
+reuse_final {'no': 827, 'yes': 3258, 'unresolved': 19}
+reuse_split {'no': 830, 'yes': 3274}
+sign median penalty bounds 7.0 9.0 among 830 failures
+sign matching union/first costs 554 median 11.0
+Every resolved result agrees across workflows. No outstanding targets.

@@ -1,0 +1,4 @@
+Triangle and weak-LP negative control passed.
+160 two-height cases passed for LP optima and split fractional solutions.
+one-sided {'instances': 800, 'positive optimum': 563, 'endpoint quotas': 1379, 'fractional LP': 1, 'cost above optimum': 13}
+joint {'instances': 800, 'positive optimum': 762, 'fractional LP': 1, 'cost above optimum': 28}

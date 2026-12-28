@@ -1,0 +1,15 @@
+settings 4200 unique equality optimum 48
+lower total 4200 {'yes': 2894, 'unresolved': 420, 'no': 886} free 0 largest certified penalty 506
+lower ('dot', 32) 700 {'yes': 469, 'unresolved': 65, 'no': 166} free 0 largest certified penalty 87
+lower ('dot', 64) 700 {'yes': 387, 'no': 264, 'unresolved': 49} free 0 largest certified penalty 506
+lower ('dot', 96) 700 {'yes': 491, 'no': 153, 'unresolved': 56} free 0 largest certified penalty 34
+lower ('tree', 40) 700 {'yes': 607, 'unresolved': 93} free 0 largest certified penalty 0
+lower ('tree', 80) 700 {'yes': 557, 'unresolved': 89, 'no': 54} free 0 largest certified penalty 77
+lower ('tree', 160) 700 {'no': 249, 'yes': 383, 'unresolved': 68} free 0 largest certified penalty 127
+sign total 4104 {'no': 655, 'yes': 2958, 'unresolved': 491} free 686 largest certified penalty 1325
+sign ('dot', 32) 685 {'no': 111, 'yes': 461, 'unresolved': 113} free 25 largest certified penalty 1325
+sign ('dot', 64) 685 {'no': 304, 'yes': 357, 'unresolved': 24} free 120 largest certified penalty 396
+sign ('dot', 96) 685 {'no': 99, 'yes': 576, 'unresolved': 10} free 405 largest certified penalty 35
+sign ('tree', 40) 683 {'yes': 530, 'unresolved': 153} free 0 largest certified penalty 0
+sign ('tree', 80) 683 {'yes': 510, 'unresolved': 168, 'no': 5} free 0 largest certified penalty 26
+sign ('tree', 160) 683 {'yes': 524, 'no': 136, 'unresolved': 23} free 136 largest certified penalty 116

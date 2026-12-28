@@ -1,0 +1,44 @@
+part (a)
+  two lists: instances: 8404
+  two lists: window costs less than both sides separately: 167
+  two weights: instances: 12604
+  two weights: instances that need queries: 4201
+  WRONG two lists: optimum outside max..sum of the two sides: 0
+  WRONG two weights: 0
+part (b)
+    that gave an answer: 1433
+    that need queries: 3668
+    where the window decides (one unit more would be cheaper): 12275
+    with a middle zone: 10654
+    with a middle zone and other weights in it: 4095
+    with t > 0 and more than one weight: 3742
+  guesses that belong to certificates: 111369
+  instances: 4587
+  middle zones: 4173
+  other guesses: 46530
+  pairs of end sets: 25467
+  query sets: 955231
+  WRONG a certificate whose guess is not enumerated: 0
+  WRONG answer to another guess: 0
+  WRONG condition at the cuts: 0
+  WRONG middle zone: 0
+  WRONG optimum: 0
+  WRONG result for such a guess: 0
+part (c)
+  graphs: 188
+  graphs with a clique: 104
+  of these certificates: 3872
+  query sets against the two loads: 9700
+  WRONG answer about the clique: 0
+  WRONG clique solution: 0
+  WRONG loads: 0
+  WRONG spread at most t: 0
+wrong in total 0
+broken versions (mismatches are expected here)
+  (b) an item that becomes certain is not taken out of M: 468 instances, 213 mismatches
+  (b) decisions forced by the ranks are ignored: 465 instances, 268 mismatches
+  (b) middle zone: lower side one unit too lax: 463 instances, 355 mismatches
+  (b) middle zone: upper side one unit too lax: 442 instances, 381 mismatches
+  (b) middle zone: final set not compared: 469 instances, 204 mismatches
+  (b) one neutral item too few left unqueried: 488 instances, 489 mismatches
+  (c) the list of tests is not repeated: 408 instances, 114 mismatches

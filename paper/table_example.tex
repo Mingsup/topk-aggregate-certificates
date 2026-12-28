@@ -1,22 +1,27 @@
 \begin{table}[t]
 \centering\small
-\caption{Smallest number of scores, out of $N=10{,}728$, that have to be completed to prove a statement about the
-top $100$: median and quartiles. ``One list'': $|T\cap A|\ge v$ for the true value $v$. ``Difference'':
-$|T\cap A|-|T\cap B|\ge v$ for the true value $v$, where $A$ is the better list. ``Sign'': the same with $v=1$,
-without the 32 of 1400 cases in which the two lists tie.}\smallskip
+\caption{Median minimum queries out of $10{,}728$ scores for $k=100$.
+One list certifies $|S\cap A|\ge |T\cap A|$.
+Lower and Equality certify $D(S)\ge D(T)$ and $D(S)=D(T)$, respectively.
+Sign certifies $D(S)\ge 1$ and excludes the 32 ties among 1400 comparisons
+before repeating each comparison at three computation levels.
+The last two columns give median percentage savings relative to identifying $T$,
+computed within each comparison before taking the median.}\smallskip
 \label{tab:example}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-Scorer & Computed & Identify $T$ & One list & Difference & Sign \\
+& & \multicolumn{5}{c}{Queries} & \multicolumn{2}{c}{Savings vs.\ $T$}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-9}
+Scorer & Computed & $T$ & One list & Lower & Equality & Sign & Equality & Sign \\
 \midrule
-Inner product & 32 of 128 & 1309 (426--2237) & 1148 (330--2088) & 1116 (323--2149) & 199 (60--771) \\
- & 64 of 128 & 299 (159--447) & 184 (72--341) & 209 (92--366) & 33 (4--79) \\
- & 96 of 128 & 53 (45--79) & 27 (11--41) & 31 (17--50) & 0 (0--9) \\
+Inner product & 32 of 128 & 1{,}309 & 1{,}148 & 1{,}115.5 & 1{,}276 & 199 & 1.22\% & 77.36\% \\
+ & 64 of 128 & 299 & 183.5 & 209 & 277 & 33 & 3.07\% & 88.60\% \\
+ & 96 of 128 & 53 & 27 & 31 & 48 & 0 & 10.00\% & 100.00\% \\
 \addlinespace
-Tree ensemble & 40 of 300 & 9478 (8725--10413) & 9232 (8600--10278) & 9226 (8444--10284) & 7145 (4530--8851) \\
- & 80 of 300 & 3401 (2773--5017) & 3216 (2618--4854) & 3202 (2569--4811) & 1505 (764--2300) \\
- & 160 of 300 & 177 (129--231) & 90 (61--134) & 96 (67--148) & 17 (3--44) \\
+Tree ensemble & 40 of 300 & 9{,}478 & 9{,}232.5 & 9{,}225.5 & 9{,}378 & 7{,}145 & 0.15\% & 19.85\% \\
+ & 80 of 300 & 3{,}401 & 3{,}216 & 3{,}201.5 & 3{,}342 & 1{,}505 & 0.62\% & 52.68\% \\
+ & 160 of 300 & 177 & 89.5 & 95.5 & 145 & 17 & 4.20\% & 90.40\% \\
 \bottomrule
 \end{tabular}
 \end{table}

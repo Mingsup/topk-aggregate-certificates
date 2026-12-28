@@ -11,21 +11,20 @@ rank. A cut c in 0..G separates ranks <= c from ranks > c.
 
 Theorem 1: Q proves "sum of d over the top k >= v" iff every cut has a weight w with Phi_w(c) >= v.
 """
-import bisect
 import heapq
 
 import numpy as np
 
-INF = 10 ** 9
+INF = float("inf")
 
 
 def to_ranks(lo, val, hi):
     """Replace numbers by ranks. Ties between items go to the smaller index first."""
     n = len(lo)
-    keys = sorted({(x, i) for i in range(n) for x in (lo[i], val[i], hi[i])})
+    keys = sorted({(x, -i) for i in range(n) for x in (lo[i], val[i], hi[i])})
     pos = {x: r + 1 for r, x in enumerate(keys)}
-    return ([pos[lo[i], i] for i in range(n)], [pos[val[i], i] for i in range(n)],
-            [pos[hi[i], i] for i in range(n)], len(keys))
+    return ([pos[lo[i], -i] for i in range(n)], [pos[val[i], -i] for i in range(n)],
+            [pos[hi[i], -i] for i in range(n)], len(keys))
 
 
 def phi(l, u, d, k, w, c):
@@ -42,7 +41,7 @@ def theorem1(l, u, d, k, v, G, W):
 def one_set(l, t, u, G, A, k, v, cost=None):
     """Cheapest proof that at least v of the top k lie in A (Theorem 2). O(N log N) with Fenwick trees."""
     n = len(l)
-    cost = cost or [1] * n
+    cost = [1] * n if cost is None else list(cost)
     order = sorted(range(n), key=lambda i: cost[i])
     place = [0] * n
     for r, i in enumerate(order):
@@ -93,8 +92,10 @@ def one_set(l, t, u, G, A, k, v, cost=None):
                 poss -= 1
                 if t[i] < u[i]:
                     high.add(i, -1)
-        if prev is not None:
-            best = min(best, prev + high.cheapest(poss - (k - v)))
+        if prev is not None and prev != INF:
+            remaining = high.cheapest(poss - (k - v))
+            if remaining != INF:
+                best = min(best, prev + remaining)
         if i is not None and A[i]:
             if c == l[i]:
                 sure -= 1
@@ -115,8 +116,12 @@ class Cells:
     Phi_1 >= v at the first cut above y (if y < J-1).
     Index x of low* refers to the cut just below cell x, index y of high* to the first cut of cell y."""
 
-    def __init__(s, l, t, u, G, d, k, v):
+    def __init__(s, l, t, u, G, d, k, v, allowed=None):
         l, t, u, d = (np.asarray(x) for x in (l, t, u, d))
+        # Restrict query choices only. Every item still affects all three deficits.
+        eligible = True if allowed is None else np.asarray(allowed, dtype=bool)
+        if allowed is not None and eligible.shape != d.shape:
+            raise ValueError("allowed must be one Boolean per item")
         s.first = np.unique(np.concatenate([[0]] + [x[d != 0] for x in (l, t, u)]))
         s.J = J = len(s.first)
         f = s.first
@@ -126,10 +131,11 @@ class Cells:
         s.high = above(u, 1. - d, f) - (k - v)                      # deficit of Phi_1
         s.mid = v - above(l, 1. * (d == 1), f) + above(u, 1. * (d == -1), f)
         cell = lambda r: np.searchsorted(f, r)                      # ranks of P and M are cell starts
-        s.idP, s.idM = np.flatnonzero((d == 1) & (l < t)), np.flatnonzero((d == -1) & (t < u))
+        s.idP = np.flatnonzero(eligible & (d == 1) & (l < t))
+        s.idM = np.flatnonzero(eligible & (d == -1) & (t < u))
         s.P = list(zip(cell(l[s.idP]).tolist(), cell(t[s.idP]).tolist()))   # lifted on cells [x, y)
         s.M = list(zip(cell(t[s.idM]).tolist(), cell(u[s.idM]).tolist()))   # dropped on cells [x, y)
-        z = s.idZ = np.flatnonzero((d == 0) & (l < u))
+        z = s.idZ = np.flatnonzero(eligible & (d == 0) & (l < u))
         # neutral item i lifts at the cut below cell x for x in [a0, a1), drops at the start of y in [b0, b1)
         s.a0, s.a1 = np.searchsorted(f, l[z]), np.searchsorted(f, t[z])
         s.b0, s.b1 = np.searchsorted(f, t[z]), np.searchsorted(f, u[z])
@@ -150,9 +156,13 @@ def side(need, two, one):
     return x + rest if rest <= one else INF
 
 
-def two_sets_unit(l, t, u, G, d, k, v, info=None):
-    """Fewest queries that prove D >= v. O(N log N + m^4 log m) with m = |P| + |M|."""
-    T = Cells(l, t, u, G, d, k, v)
+def two_sets_unit(l, t, u, G, d, k, v, info=None, *, allowed=None, neutral_quota=None):
+    """Fewest queries that prove D >= v. Optional Boolean mask of eligible queries.
+    Infeasible restrictions return INF. O(N log N + m^4 log m) with m = |P| + |M|.
+    """
+    T = Cells(l, t, u, G, d, k, v, allowed)
+    if neutral_quota is not None:
+        neutral_quota(T)
     J, best, runs = T.J, INF, 0
     startsM = [sorted(q[0] for q in T.M if q[0] <= y < q[1]) for y in range(J)]
     endsP = [sorted((q[1] for q in T.P if q[0] <= x - 1 < q[1]), reverse=True) for x in range(J)]
@@ -209,7 +219,9 @@ def two_sets_unit(l, t, u, G, d, k, v, info=None):
                 for q in range(got, max(got, min(len(startsM[y]), (T.high[y] + 1) // 2)) + 1):
                     ny = max(0, T.high[y] - 2 * q)
                     if ny <= T.zh[y]:
-                        best = min(best, count + q - got + nx + ny - min(nx, ny, T.both[x][y]))
+                        need = nx + ny - min(nx, ny, T.both[x][y])
+                        if neutral_quota is None or need <= T.union[x,y]:
+                            best = min(best, count + q - got + need)
     if info is not None:
         info.update(cells=J, runs=runs, m=len(T.P) + len(T.M))
     return best
@@ -306,7 +318,9 @@ def two_sets(l, t, u, G, d, k, v, cost):
                     z = min((zb[h] + zx[max(0, nx - h)] + zy[max(0, ny - h)] for h in range(len(zb))
                              if nx - h < len(zx) and ny - h < len(zy)), default=INF)
                     if z < best:
-                        best = min(best, z + cheapest_cover(n, iv, [p] + T.mid[x:y] + [q]))
+                        part = cheapest_cover(n, iv, [p] + T.mid[x:y] + [q])
+                        if part != INF:
+                            best = min(best, z + part)
     return best
 
 
@@ -329,8 +343,12 @@ def one_set_exact(l, t, u, G, A, k, v, cost):
                 S = [i for i in n if bool(A[i]) == inside]
                 up = {i for i in S if l[i] <= lift < t[i]}
                 dn = {i for i in S if t[i] <= drop < u[i]}
-                total += two_needs([cost[i] for i in up - dn], [cost[i] for i in dn - up], [cost[i] for i in up & dn],
-                                   need - sum(l[i] > lift for i in S), sum(u[i] > drop for i in S) - need)
+                part = two_needs([cost[i] for i in up - dn], [cost[i] for i in dn - up], [cost[i] for i in up & dn],
+                                 need - sum(l[i] > lift for i in S), sum(u[i] > drop for i in S) - need)
+                if part == INF:
+                    total = INF
+                    break
+                total += part
             best = min(best, total)
     return best
 
@@ -342,6 +360,8 @@ def many_requests(price, V):
         new = {}
         for s, c in best.items():
             for v, w in p.items():
+                if w == INF:
+                    continue
                 new[s + v] = min(new.get(s + v, INF), c + w)
         best = new
     return min((c for s, c in best.items() if s >= V), default=INF)

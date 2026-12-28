@@ -1,0 +1,309 @@
+\section{Certifying an interval of totals}\label{sec:width}
+
+For two lists, a cheapest certificate for either side of
+$v\le D(S)\le v+t$ can be found in polynomial time.
+The same queries may help both sides, so optimizing
+each side separately can miss the cheapest joint proof. At $t=0$ the
+equality algorithm solves the joint problem. We now characterize the
+effect of allowing a positive width.
+
+\begin{theorem}[Interval certificates]\label{thm:width}
+Let $t\ge0$ and $v\le D(T)\le v+t$. Write $g$ for the smallest positive
+difference between distinct item weights and $\rho=\lfloor t/g\rfloor$,
+taking $\rho=0$ if all weights coincide.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item[(a)] With at most two weights, a cheapest interval certificate can
+be found in polynomial time for any width and nonnegative query costs.
+\item[(b)] For arbitrary rational weights and nonnegative rational costs,
+a cheapest interval certificate can be found in $N^{O(\rho+1)}$
+comparisons and arithmetic operations. For integer weights this gives
+$N^{O(t+1)}$ operations.
+\item[(c)] With weights in $\{-1,0,1\}$, unit costs and $N=2k$, deciding
+whether an interval certificate of cost at most $C$ exists is NP-complete
+when the integer width $t$ is part of the input. The problem is
+$\mathrm{W[1]}$-hard parameterized by $t$. Under ETH there is no
+$f(t)N^{o(t)}$-time algorithm for any computable $f$.
+\end{enumerate}
+\end{theorem}
+
+For every fixed rational weight set, fixed width gives a polynomial
+algorithm by (b). For input width, any equally spaced triple is obtained
+from $-1,0,1$ by translation and positive scaling. For the other hard
+weight sets in Theorem~\ref{thm:dichotomy}, take $v+t=k\max W$ so the
+upper bound is automatic. This proves the last two rows of the
+classification in the introduction.
+
+The scale of the weights matters here. If rational weights are part of
+the input, even width one is NP-hard. Divide the three weights and both
+target endpoints of an instance from (c) with $t>0$ by $t$. Every query
+set keeps its validity and cost, and the resulting interval has width one.
+The minimum weight gap is now $1/t$, so $\rho$ is unchanged.
+
+\subsection{Two weights at arbitrary width}\label{sec:width-two}
+
+For a single weight no query is needed. With two weights, rescale to
+$0,1$ as in Section~\ref{sec:one} and round the endpoints inward to
+integers. Write $A=\{i:d_i=1\}$ and the claim as
+$p\le |S\cap A|\le h$. Apply Theorem~\ref{thm:one} to $A$ and to its
+complement $\bar A$ with targets $p$ and $k-h$. Enumerate the two
+witness cuts $a,b$. For a given pair the requirements are
+\begin{align*}
+ |\I_a\cap A|&\ge p,       &|\H_{a+1}\cap\bar A|&\le k-p,\\
+ |\I_b\cap\bar A|&\ge k-h, &|\H_{b+1}\cap A|&\le h .
+\end{align*}
+For $i\in A$ a query helps the first requirement precisely if
+$L_i\le a<s_i$, and the last precisely if $s_i\le b+1<U_i$.
+It contributes one unit each time. Split the items into those helping
+both, only the first, only the last, or neither. Enumerate the number
+taken from the first group and meet the two residual deficits with the
+other two useful groups. For any specified number take the cheapest
+items in that group. Solve independently for $\bar A$ with the roles of
+$a,b$ exchanged. This covers every certificate for some pair of cuts
+and proves (a).
+
+\subsection{How much variation can a short interval hide?}\label{sec:width-structure}
+
+Assume $k<N$, since $k=N$ costs nothing. For a fixed $Q$ put
+\[
+ M_c=\H_c\setminus\I_c,\qquad r_c=k-|\I_c|,\qquad z_c=|\H_c|-k.
+\]
+A cut is feasible if $r_c,z_c\ge0$. We take exactly $r_c$ items from
+$M_c$ and discard $z_c$. Write $\ell_r(M)$ and $u_r(M)$ for the sums
+of the $r$ smallest and largest weights in $M$, respectively.
+By Lemma~\ref{lem:possible}, the necessary and sufficient tests at each
+feasible cut are
+\begin{equation}\label{eq:window}
+ D(\I_c)+\ell_{r_c}(M_c)\ge v,
+ \qquad D(\I_c)+u_{r_c}(M_c)\le v+t .
+\end{equation}
+As $c$ increases, $r_c$ increases weakly and $z_c$ decreases weakly,
+each by at most one per step. Thus feasible cuts form a nonempty
+interval. An item can enter $M_c$ at its lower endpoint and leave at
+its upper endpoint. Queried items never enter.
+
+\begin{lemma}\label{lem:width-core}
+If $Q$ certifies the interval and there is a cut with $r_c,z_c>\rho$,
+there is a single weight $\beta$ such that at every such cut, at most
+$\rho$ items of $M_c$ are lighter than $\beta$ and at most $\rho$ are heavier.
+\end{lemma}
+\begin{proof}
+Order the $m=r_c+z_c$ weights of $M_c$ as $w_1\le\cdots\le w_m$.
+Subtracting the two extreme sums gives
+\[
+ t\ \ge\ u_{r_c}(M_c)-\ell_{r_c}(M_c)
+   =\sum_{j=1}^{\min(r_c,z_c)}(w_{m+1-j}-w_j).
+\]
+The summands are nonincreasing, and each positive term is at least $g$.
+Hence $w_{\rho+1}=w_{m-\rho}$. Take this value for $\beta$.
+If all weights coincide the conclusion holds directly.
+
+The cuts under consideration are consecutive. If the value increased
+at the next cut, at least $m-\rho\ge\rho+2$ items at this cut would
+have weight at most the old value. At most one can disappear, leaving
+at least $\rho+1$ strictly below the new value, a contradiction.
+The reverse inequality follows by exchanging lighter and heavier.
+\end{proof}
+
+\paragraph{Algorithm for (b).}
+On the middle interval where both counts exceed $\rho$, the algorithm
+stores only the identities of the at most $2\rho$ exceptional items
+in $M_c$. The items of weight $\beta$ fill the remaining places.
+Below this interval, $r_c$ is small. A backward scan stores just the
+lightest and heaviest $r_c$ weights. Above it, we use the same scan
+on the discarded items. If the middle interval is empty, a single cut
+with at most $2\rho+1$ undecided items joins the two scans.
+Appendix~\ref{app:width} gives the boundary data, transitions and
+cost accounting. Each boundary description and state uses $O(\rho+1)$
+indices, giving the claimed running time.
+
+\subsection{Hardness with three equally spaced weights}\label{sec:width-hard}
+
+We prove (c) by a reduction from \textsc{Multicolored Clique}.
+Each block represents one choice of a vertex from each of $q$ classes.
+Leaving a vertex item unqueried encodes selecting it. A block tests one
+forbidden pair. Between consecutive blocks, a selected vertex can only
+move to a higher index in its class. Repeating the tests forces one full
+round with no changes. The width needed is just $2q+1$.
+
+\paragraph{Two capacities at a cut.}
+Use $n_c$ core items of weights $\pm1$ with $L_i<s_i<U_i$, and $\kappa$
+known items of weights $\pm1$. Take
+\[
+  k=2n_c+\kappa,\qquad k+n_c\text{ items of weight zero},\qquad N=2k .
+\]
+In increasing rank order place all zero-weight lower endpoints first,
+then all ranks of the core and known items, then all zero-weight realized
+scores followed by their upper endpoints. The middle part includes the
+cuts at its two boundaries. All ranks of different items are distinct.
+The realized top set has weight zero. For a middle cut $c$ put
+$\delta(c)=\sum_{s_i>c}d_i$.
+
+An unqueried core item is active when $L_i\le c<U_i$.
+Define $a_c$ to count active items that can decrease the total relative
+to $\delta(c)$, namely positive items with $c<s_i$ and negative items
+with $s_i\le c$. Let $b_c$ count the remaining active items. Each can
+increase the total by one. Thus crossing a positive item's realized score
+moves its contribution from $a_c$ to $b_c$, and crossing a negative
+item's score moves it in the opposite direction.
+
+\begin{lemma}\label{lem:width-load}
+Suppose $v\le0\le v+t$, the total weight of all items is $v$, and
+$v\le\delta(c)\le v+t$ throughout the middle part. If $|Q|\le n_c$,
+then $Q$ certifies the interval if and only if at every middle cut
+\begin{equation}\label{eq:capacities}
+             a_c\le\delta(c)-v,\qquad b_c\le v+t-\delta(c).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At feasible cuts below or above the middle part the total is $v$ or
+$0$, respectively. At a middle cut, at least $k$ unqueried zero-weight
+items are in $M_c$. There are at most $n_c+(n_c+\kappa)=k$ other
+items, counting queried zero-weight items. Consequently every middle
+cut is feasible. We can include all uncertain negative items and no
+uncertain positive ones, or the reverse, filling vacancies with zeros.
+Relative to the realized scores above the cut, the maximum decrease
+is exactly $a_c$ and the maximum increase exactly $b_c$. Thus the
+extremes are $\delta(c)-a_c$ and $\delta(c)+b_c$.
+\end{proof}
+
+\paragraph{Encoding the graph.}
+Let the graph have $q\ge2$ classes of $n$ vertices, numbered consecutively
+by class from $1$ to $qn$. List the $m$ nonedges between distinct classes.
+If $m=0$, return a trivial yes instance. Otherwise repeat this list
+$R=q(n-1)+1$ times to give $M=mR$ tests. The construction works for
+any integers $t\ge2q+1$ and $-t\le v\le0$. For each test $\tau$ and
+vertex $p$ create a core item with ranks $L_{\tau p},s_{\tau p},U_{\tau p}$
+and weight $\sigma_\tau=(-1)^{\tau+1}$. Thus $n_c=qnM$. We set
+\[
+                   C=n_c-qM .
+\]
+
+We specify the middle ranks from low to high. Write $A=\delta-v$ and
+$B=v+t-\delta$ for the capacities, with $A+B=t$. Crossing a known
+item of weight $-1$ increases $A$ by one, and a known item of weight
+$+1$ decreases $A$ by one. Each instruction to change a capacity by
+one inserts a fresh known item. Crossing a core score has the same
+effect as crossing a known item of its weight. Endpoints $L,U$ have
+no effect on the capacities.
+
+Start the construction with $A=0$. We check its final value below,
+which will justify this initialization.
+\begin{enumerate}\setlength{\itemsep}{3pt}
+\item \emph{Start.} For each class $g=1,\dots,q$, increase $A$ by one,
+then place all $L_{1p}$ in that class.
+\item \emph{Test $\tau$.} Let $P$ denote the capacity for the load
+before crossing $s_{\tau p}$, so $P=A$ in odd blocks and $P=B$ in
+even blocks. The other capacity is $t-P$. At entry $P=q$.
+For the nonedge $\{x,y\}$, perform the following steps.
+\begin{center}
+\small
+\begin{tabular}{@{}p{.55\linewidth}l@{}}
+\toprule
+Ranks inserted, in order & Values of $P$\\
+\midrule
+For each $p\notin\{x,y\}$, increase $P$ by one, then place $s_{\tau p}$. &
+$q\to q+1\to q$\\[2pt]
+Decrease $P$ by $q-1$ unit steps, then increase it by $t-q-1$ unit steps. &
+$q\to 1\to t-q$\\[2pt]
+For $p=x,y$ in turn, place $s_{\tau p}$, then increase $P$ by one. &
+$t-q\to t-q-1\to t-q$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The cut between the two sequences of unit steps, where $P=1$, is
+the test cut. Only the two endpoints of the nonedge can still contribute
+to its load.
+\item \emph{Transfer.} If $\tau<M$, for each $p=1,\dots,qn$ place
+$U_{\tau p}$ and then $L_{\tau+1,p}$. Now repeat step 2 for the next
+test. The capacity $t-P=q$ at the end of one test is the entry capacity
+of the next, since the sign changes. The two blocks use the same load
+during this transfer.
+\item \emph{Finish.} After the last test, for each class in order
+place all its $U_{Mp}$ and then decrease the capacity for the remaining
+active items by one. This capacity starts at $q$ and ends at zero.
+Thus $A=t$ for odd $M$ and $A=0$ for even $M$. In the latter case raise
+$A$ to $t$ in unit steps. Finally decrease $A$ by $v+t$ unit steps.
+\end{enumerate}
+
+The final $A=-v$ agrees with $\delta=0$ above every nonzero score.
+Because every change was the negative of the weight crossed, the true
+initial $\delta$ is $v$. The construction stays within $0\le A\le t$.
+This verifies all assumptions of Lemma~\ref{lem:width-load} and fixes
+$\kappa$, hence also $k$ and the number of zero-weight items.
+
+\paragraph{A certificate implies a clique.}
+With at most $C$ queries, at least $qM$ core items remain unqueried.
+Let $K_\tau$ be their vertex indices in block $\tau$. At entry all
+these items use the load with capacity $q$. Thus every block leaves
+exactly $q$ items. Write their indices as $p^\tau_1<\cdots<p^\tau_q$.
+Just after $L_{\tau+1,p}$ the transfer constraint is
+\[
+ |K_\tau\cap(p,qn]|+|K_{\tau+1}\cap[1,p]|\le q.
+\]
+It follows that $|K_{\tau+1}\cap[1,p]|\le|K_\tau\cap[1,p]|$ for
+every $p$, or equivalently $p^\tau_g\le p^{\tau+1}_g$ for every $g$.
+
+At the start, at most $g$ selected vertices belong to the first $g$
+classes. At the finish, at most $q-g$ belong to the last $q-g$ classes.
+The first constraint puts $p^1_g$ no earlier than class $g$, the second
+puts $p^M_g$ no later than class $g$. Monotonicity therefore keeps
+$p^\tau_g$ in class $g$ throughout.
+Each index can increase at most $n-1$ times. At most $q(n-1)$ changes
+can interrupt rounds, so one entire round uses a single set of vertices.
+At every test cut the capacity one forbids selecting both endpoints of
+that nonedge. The unchanged set passes every test and is a clique.
+
+\paragraph{A clique gives a certificate.}
+Leave the same clique unqueried in each block and query all other core
+items. This uses $C$ queries. The start and finish respect their
+capacities because there is one selected vertex in each class.
+In a transfer, the load is $q$ after each new lower endpoint and can
+only be smaller just before it. During the first and last rows of the
+test table both capacities are at least $q$, since $t\ge2q+1$.
+In the middle row at most one selected endpoint still uses capacity
+$P$, which never falls below one. The other capacity is at least $q$.
+Thus \eqref{eq:capacities} holds throughout.
+
+\paragraph{Complexity.}
+A proposed query set is verifiable in polynomial time by
+\eqref{eq:window}. Starting from \textsc{Clique} on $n$ vertices,
+make $q$ copies of its vertex set, one per class. Connect vertices of
+different classes exactly when their originals are adjacent. A
+multicolored clique is equivalent to a clique of size $q$ in the
+original simple graph. Set $v=0$ and $t=2q+1$. We have $m\le(qn)^2$,
+$R\le qn$ and $O(qn+t)$ ranks per test and transfer, so $N$ is
+polynomial in $qn$. Ranks and costs have polynomial bit length.
+The reduction preserves parameterized hardness because $t$ depends
+only on $q$. This proves NP-completeness and $\mathrm{W[1]}$-hardness
+by the corresponding results for \textsc{Clique}~\cite{dw,cygan}.
+Under ETH, \textsc{Clique} has no $f(q)n^{o(q)}$-time algorithm for any
+computable $f$~\cite{chen,cygan}. In particular, an
+$f(t)N^{o(t)}$ algorithm would take $f(2q+1)(qn)^{o(q)}$ time here,
+contradicting that lower bound after absorbing factors depending
+only on $q$ into the parameter function.
+This completes the proof of Theorem~\ref{thm:width}.
+
+\subsection{Consequences for comparisons}\label{sec:width-cor}
+
+\paragraph{Centered tolerance and unspecified endpoints.}
+An absolute tolerance $e$ about $D(T)$ has $v=D(T)-e$ and $t=2e$.
+The same hardness holds by setting $e=q+1$ and $v=-e$ in the
+construction. If we require only that the range of possible totals
+have width at most $t$, integer weights allow at most $\lfloor t\rfloor+1$
+integer choices for its lower endpoint between $D(T)-t$ and $D(T)$.
+In the hard instances, for all $|Q|\le C$ the two endpoints $v,v+t$
+are both attainable. Use the first middle cut and the cut where $A=t$
+after the finish, with both loads zero. Thus the unspecified-endpoint
+version has the same lower bounds.
+
+\paragraph{Two lists and approximation.}
+The positive and negative items form disjoint lists of size at most
+$n_c+\kappa\le k$. Append distinct known items below every other rank
+to make both lists have length $k$. They cannot enter the top set,
+so the reduction still works, though the padding changes $N$.
+For three equally spaced weights, take the union of cheapest proofs
+of the lower and upper bounds. Queries only shrink the set of possible
+completions. Each proof costs at most the joint optimum, so the union
+is a $2$-approximation. For any fixed $W$ with $|W|\ge3$, applying
+Proposition~\ref{prop:approx} to both sides gives a
+$2(4|W|-7)$-approximation.

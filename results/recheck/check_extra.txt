@@ -1,0 +1,4 @@
+Theorem 1, monotone weights and the exact minimum: 508864 cases, 0 wrong, nontrivial 108337
+Theorem 3: 780407 cases, 0 wrong, nontrivial 656000
+one set, exact value, any costs: 44159 cases, 0 wrong, nontrivial 21615
+sum over several requests: 78723 cases, 0 wrong, nontrivial 28549

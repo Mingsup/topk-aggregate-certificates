@@ -18,7 +18,8 @@ ROWS = [
     ("more", "two sets, any costs, enumeration", "two lists, any costs", "all query sets", r"$N\le 9$"),
     ("more", "two sets, any costs, integer program (12-16 items)", "two lists, any costs", "integer program", r"$12\le N\le 16$"),
     ("extra", "sum over several requests", "sum over 2--3 requests", "all query sets", r"$N\le 5$ each"),
-    ("hard", "step 2, all query sets", r"Lemma~\ref{lem:embed}", "all query sets", r"$n\le 6$"),
+    ("exact", "exact value, general weights", r"Theorem~\ref{thm:exact}, arbitrary weights", "all query sets", r"$N\le 8$"),
+    ("hard", "step 2, all query sets", r"Lemma~\ref{lem:embed}", "enumeration", r"$n\le 6$"),
     ("hard", "step 2, integer program on the whole instance", r"Lemma~\ref{lem:embed}", "integer program", r"$3\le n\le 7$"),
     ("hard", "step 1, random tests", r"Lemma~\ref{lem:tests}, random tests", "exact sweep", "2--3 triples"),
     ("hard", "colouring lemma, all graphs with up to 4 vertices", r"Lemma~\ref{lem:colour}, all graphs", "search over states", r"$\le 4$ vertices"),
@@ -27,9 +28,11 @@ ROWS = [
 
 def checks():
     got = {}
-    for f in ("easy", "more", "extra", "hard"):
-        p = RES / f"check_{f}.txt"
-        for line in p.read_text(encoding="utf-8").splitlines() if p.exists() else []:
+    for f in ("easy", "more", "extra", "hard", "exact"):
+        p = (RES if f == "exact" else RES / "recheck") / f"check_{f}.txt"
+        if f == "hard":
+            p = RES / "recheck" / "check_hard_fixed.txt"
+        for line in p.read_text(encoding="utf-8-sig").splitlines():
             m = re.match(r"(.*): (\d+) cases, (\d+) wrong, nontrivial (\d+)", line)
             if m:
                 got[f, m[1]] = [int(x) for x in m.groups()[1:]]
@@ -42,12 +45,11 @@ def checks():
         else:
             missing.append(key); body.append(f"{a} & {b} & {c} & -- & -- & -- \\\\")
     (OUT / "table_checks.tex").write_text(r"""\begin{table}[t]
-\centering\small
-\caption{Comparisons with reference programs on random instances. The last column counts mismatches.
-``Non-trivial'' counts the cases in which at least one query is needed; for the criteria, in which the query
-set is a certificate (monotone $w(c)$: more than two different weights occur); for Lemma~\ref{lem:tests}, in
-which no valid states exist; for Lemma~\ref{lem:colour}, in which the graph is not $3$-colourable (only
-$K_4$).}\smallskip
+\centering\small\setlength{\tabcolsep}{4pt}
+\caption{Checks against reference programs. ``Non-trivial'' counts cases requiring a query.
+For criteria it counts certificates, except that for monotonicity it counts cases with
+more than two different selected weights. For Lemmas~\ref{lem:tests} and~\ref{lem:colour}
+it counts infeasible tests and non-$3$-colourable graphs, respectively.}\smallskip
 \label{tab:checks}
 \begin{tabular}{@{}lllrrr@{}}
 \toprule
@@ -62,15 +64,30 @@ Statement & Compared with & Size & Cases & Non-trivial & Wrong \\
 
 def example():
     z = json.loads((RES / "example.json").read_text())
-    q = lambda x: "%d (%d--%d)" % tuple(np.percentile(x, (50, 25, 75)).round())
+    q = lambda x: f"{np.median(x):,g}".replace(",", "{,}")
     total, name = dict(dot=128, tree=300), dict(dot="Inner product", tree="Tree ensemble")
     body = []
     for s in ("dot", "tree"):
         for i, part in enumerate(sorted({x["part"] for x in z["pairs"] if x["scorer"] == s})):
             f = lambda key: [x for x in z[key] if x["scorer"] == s and x["part"] == part]
             p = f("pairs")
-            cells = [q([x["whole"] for x in f("whole")]), q([x["queries"] for x in f("one")]), q([x["exact"] for x in p]),
-                     q([x["sign"] for x in p if x["D"]])]
+            whole = {x["request"]: x["whole"] for x in f("whole")}
+            assert len(whole) == len(f("whole")) == z["requests"]
+            assert len(p) == 28 * len(whole) and min(whole.values()) > 0
+            def saving(key):
+                vals = []
+                for x in p:
+                    if key == "sign" and x["D"] == 0:
+                        assert x[key] is None
+                        continue
+                    w = whole[x["request"]]
+                    assert 0 <= x[key] <= w
+                    vals.append(100 * (w - x[key]) / w)
+                print(s, part, key, len(vals), np.percentile(vals, (25, 50, 75)))
+                return f"{np.median(vals):.2f}" + r"\%"
+            cells = [q([x["whole"] for x in f("whole")]), q([x["queries"] for x in f("one")]),
+                     q([x["lower"] for x in p]), q([x["equality"] for x in p]),
+                     q([x["sign"] for x in p if x["D"]]), saving("equality"), saving("sign")]
             body.append(f"{name[s] if i == 0 else ''} & {part} of {total[s]} & " + " & ".join(cells) + r" \\")
         body.append(r"\addlinespace" if s == "dot" else "")
     zero = len({(x["request"], x["scorer"], x["a"], x["b"]) for x in z["pairs"] if x["D"] == 0})
@@ -78,15 +95,20 @@ def example():
     (OUT / "numbers.tex").write_text("\\newcommand{\\exreq}{%d}\n" % z["requests"], encoding="utf-8")
     (OUT / "table_example.tex").write_text(r"""\begin{table}[t]
 \centering\small
-\caption{Smallest number of scores, out of $N=10{,}728$, that have to be completed to prove a statement about the
-top $100$: median and quartiles. ``One list'': $|T\cap A|\ge v$ for the true value $v$. ``Difference'':
-$|T\cap A|-|T\cap B|\ge v$ for the true value $v$, where $A$ is the better list. ``Sign'': the same with $v=1$,
-without the %d of %d cases in which the two lists tie.}\smallskip
+\caption{Median minimum queries out of $10{,}728$ scores for $k=100$.
+One list certifies $|S\cap A|\ge |T\cap A|$.
+Lower and Equality certify $D(S)\ge D(T)$ and $D(S)=D(T)$, respectively.
+Sign certifies $D(S)\ge 1$ and excludes the %d ties among %d comparisons
+before repeating each comparison at three computation levels.
+The last two columns give median percentage savings relative to identifying $T$,
+computed within each comparison before taking the median.}\smallskip
 \label{tab:example}
-\footnotesize\setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}llrrrr@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
 \toprule
-Scorer & Computed & Identify $T$ & One list & Difference & Sign \\
+& & \multicolumn{5}{c}{Queries} & \multicolumn{2}{c}{Savings vs.\ $T$}\\
+\cmidrule(lr){3-7}\cmidrule(l){8-9}
+Scorer & Computed & $T$ & One list & Lower & Equality & Sign & Equality & Sign \\
 \midrule
 """ % (zero, allp) + "\n".join(body) + r"""\bottomrule
 \end{tabular}

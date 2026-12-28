@@ -1,0 +1,247 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\newtheorem{lemma}{Lemma}
+\newtheorem{theorem}{Theorem}
+\newcommand{\OPT}{\mathrm{OPT}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Approximating minimum certificates for top-$k$ aggregates\par}
+\smallskip
+Working note for independent review \quad 28 December 2026
+\end{center}
+
+\noindent
+A row can have many contributing items but few distinct types of contribution.
+We round the \emph{number} selected from each type, then choose the actual
+items by interval covering. We use the model and Theorem~1 of the accompanying
+draft \emph{Minimum Certificates for Top-$k$ Aggregates}. All costs are nonnegative
+rationals. The scores are known in hindsight.
+
+\begin{theorem}\label{t:main}
+Fix a rational weight set $W$ with $m=|W|\ge3$. A minimum-cost
+lower-bound certificate admits a polynomial-time $(2m-4)$-approximation.
+For an interval claim the joint problem admits a polynomial-time
+$(2m-2)$-approximation, independent of the width.
+\end{theorem}
+For three unequally spaced weights these factors are $2$ and $4$.
+For three equally spaced weights the draft already gives $1$ and $2$.
+These are upper bounds. We make no claim of optimality or priority.
+
+\section*{1 \quad Rounding counts within groups}
+Consider a family of covering rows $r$ on $N$ binary items $i$ of costs $c_i$.
+All numerical data are rational and encoded in binary.
+In row $r$, the active items are partitioned into groups $A_{rg}$.
+Each member of $A_{rg}$ contributes $h_{rg}>0$ towards demand $b_r$.
+Write $G_r$ for the nonempty groups. A group label $g$ may occur in many rows.
+An item can have different labels in different rows. For every fixed label,
+assume that its rows admit an order in which each item's occurrences form
+a single interval. These orders are supplied with the instance.
+
+\begin{lemma}\label{l:round}
+Assign each label a rational scale $\lambda_g\ge1$ with
+$\sum_{g\in G_r}1/\lambda_g\le1$ for each row. Let
+$B=\max_i\sum_{g:\,\exists r,\ i\in A_{rg}}\lambda_g$, counting each
+label once. If the maximum number of groups per row is constant, there
+is a polynomial-time $B$-approximation.
+\end{lemma}
+\begin{proof}
+Minimize $\sum_i c_i z_i$ over $0\le z_i\le1$. For each row separately
+require a probability distribution on subsets of its active items meeting
+its demand, with marginal $z_i$ for every active item. Every integral
+cover supplies point masses. Different rows need only agree on marginals.
+
+This is a polynomial-size linear program. In a row with $p$ groups,
+process its active items in sequence, storing a vector of $p$ counts.
+At each layer skip the next item or take it and increment its group count.
+Allow termination only at counts $a$ with $\sum_g h_{rg}a_g\ge b_r$.
+Route one unit of flow from the zero vector to a common accepting sink.
+The sum of flows on take arcs at item $i$ must equal $z_i$. Path
+decomposition gives exactly the required distributions. There are at
+most $(N+1)^p$ states per layer for $N$ items. This bound is independent
+of the magnitudes of the gains and demands.
+
+\newpage
+Take an optimal fractional solution. For each row and group let
+\[
+ u_{ig}=\min\{1,\lambda_g z_i\},\qquad
+ t_{rg}=\left\lfloor\sum_{i\in A_{rg}} u_{ig}\right\rfloor.
+\]
+We claim that $\sum_g h_{rg}t_{rg}\ge b_r$.
+Draw a subset $S$ from the distribution for this row only. In group $g$
+there are $s$ items with $u_{ig}=1$. Among the remaining items let
+$X$ be the random number selected, with expectation
+$\mu=\sum_{i\in A_{rg}:\,u_{ig}<1}z_i$.
+The selected count is at most $s+X$ while
+$t_{rg}=s+\lfloor\lambda_g\mu\rfloor$. Therefore
+\[
+ \Pr\{|S\cap A_{rg}|>t_{rg}\}
+ \le \Pr\{X\ge\lfloor\lambda_g\mu\rfloor+1\}
+ \le \frac{\mu}{\lfloor\lambda_g\mu\rfloor+1}
+ <\frac{1}{\lambda_g}.
+\]
+The strict inequality also holds at $\mu=0$. By the union bound some
+feasible subset $S$ respects all these upper limits simultaneously.
+Its contribution proves the claim. Rows without active items require
+$b_r\le0$ and can be discarded.
+
+For each label $g$, choose a cheapest subset covering \emph{at least}
+$t_{rg}$ items in $A_{rg}$ for every row where $g$ occurs. Its constraint
+matrix has consecutive ones in each column. The interval covering LP with
+unit upper bounds is integral, or one can use the flow construction of
+Theorem~4 in the draft. The fractional vector $u_{\cdot g}$ is feasible.
+Thus the cost for label $g$ is at most $\sum_{i\text{ occurring in }g}c_i u_{ig}$.
+Take the union. Within a row the groups are disjoint, so the achieved
+contribution is at least $\sum_g h_{rg}t_{rg}$. Summing the cost bounds
+charges each $c_i z_i$ at most $B$ times. The distributions are used only
+in the proof. The rounding algorithm is deterministic.
+\end{proof}
+
+\paragraph{Why the row distributions matter.}
+For one item of height three and demand one the plain covering inequality
+permits $z=1/3$. Scaling by two and flooring gives zero. The distribution
+constraint forces $z=1$. Row distributions need not arise from one global
+distribution. For example, use rows with demands $(1,2,1)$ and three
+intervals of heights $2,2,1$ on rows $[1,2],[2,3],[1,3]$, respectively.
+Giving each interval marginal $1/2$ works in every row. In the middle row
+mix the first interval together with the third, and the second alone,
+with equal probabilities. On either outside row choose one active interval
+uniformly. Every integral cover needs at least two intervals.
+
+\paragraph{Two heights on a path.}
+In unsplittable flow cover with two positive task sizes, use a label for
+each size and set both scales to two. Lemma~\ref{l:round} gives a factor of
+two with arbitrary nonnegative task costs. It imposes no resource
+augmentation. The draft cites a general factor of four for unrestricted
+sizes~\cite{cristi}. This special case does not improve the bound for
+unrestricted sizes.
+
+\paragraph{Scope relative to other rounding results.}
+\href{https://arxiv.org/abs/0904.0859}{Pritchard and Chakrabarty}
+bound row sparsity by counting individual variables. Our rows can have
+arbitrarily many variables in one group. In the column-restricted setting
+of \href{https://arxiv.org/abs/1003.1507}{Chakrabarty, Grant and K\"onemann},
+each column has just one positive coefficient value. In our certificate
+rows the same item may have different positive gains at different cuts.
+
+\newpage
+\section*{2 \quad Applying the lemma to the certificate problem}
+
+\begin{proof}[Proof of Theorem~\ref{t:main}]
+Use ranks $L_i,s_i,U_i$ after breaking ties by fixed priority. Write
+$a_i=\sigma d_i$ for $\sigma=1$ on a lower bound and $\sigma=-1$ on
+an upper bound. A claim $D\in[v,v+t]$ gives targets $v_+=v$ and
+$v_-=-v-t$. By Theorem~1 of the draft a query set is feasible exactly
+when for each required sign one can assign nondecreasing thresholds
+$w_c\in\sigma W$ to all cuts $c=0,\ldots,G$ so that every row below
+is covered. Enumerate those assignments independently for each sign.
+There are at most $(G+2)^{m-1}$ per sign, since one may specify the
+breaks between levels, allowing empty runs. Here $G\le3N$.
+
+For a row $(\sigma,c)$ of threshold $w=w_c$, use demand
+\[
+ b_{\sigma,c}=\max\Big\{0,\ v_\sigma-wk
+  -\sum_{L_i>c}(a_i-w)^+ +\sum_{U_i>c}(w-a_i)^+\Big\}.
+\]
+By equation~(2) of the draft the active items have gain $|a_i-w|$
+and fall into the following groups, labelled by the \emph{original}
+weight $d$ and the direction of the change in the item's rank bound.
+\[
+\begin{array}{lll}
+(d,\mathrm{lift}) & \sigma d>w & d_i=d,\quad L_i\le c<s_i,\\
+(d,\mathrm{drop}) & \sigma d<w & d_i=d,\quad s_i\le c<U_i .
+\end{array}
+\]
+A row has at most $m-1$ groups. For one label, retain just the rows
+eligible for its weight and direction, ordered by $c$ with either order
+at equal cuts. In this order each item occurs on an interval, even
+when rows of both signs are interleaved. Eligibility depends only on
+the label and the row. Membership then depends only on the displayed
+half-open interval. This observation lets both signs use the same
+cover for each label.
+
+\emph{Joint interval.} Set every scale to $m-1$. Each item participates
+in at most two labels. Lemma~\ref{l:round} gives $B\le2(m-1)$.
+Taking the cheapest solution over feasible assignments proves the
+joint bound, since an assignment for an optimal certificate is included.
+
+\emph{One lower bound.} The expression certified at the smallest
+threshold is nonincreasing in the cut for every fixed query set, since
+only the positive sum over lower ranks remains. The expression at the
+largest threshold is nondecreasing by the corresponding upper-rank sum.
+Keep only the last row of the minimum run and the first row of the maximum
+run if present. At each retained extreme row guess a count
+$q_{rg}\in\{0,\ldots,|A_{rg}|\}$ for each group. Require
+$\sum_g h_{rg}q_{rg}\ge b_r$, then replace the row by separate
+unit-gain rows requiring at least $q_{rg}$ items of each group.
+This costs at most $(N+1)^{2(m-1)}$ guesses and preserves interval
+incidence within each label. Actual counts of an optimum are included.
+
+\newpage
+Give labels of the two extreme item weights scale $2(m-2)$, and
+give other labels scale $m-2$. A replacement row has one group.
+Every interior row has at most two extreme groups and at most $m-3$
+other groups. Its sum of reciprocal scales is at most
+\[
+ \frac{2}{2(m-2)}+\frac{m-3}{m-2}=1.
+\]
+An extreme item has only one possible direction for a single sign.
+Every other item has at most two. Thus $B\le2m-4$. For the guess
+induced by an optimum the row LP costs at most that optimum. Every
+returned solution satisfies the original requirements of its guess.
+Discard infeasible LPs and take the cheapest union. All enumerations
+and rational linear programs have polynomial bit complexity for
+fixed $m$.
+\end{proof}
+
+\section*{3 \quad What transfers for three weights}
+
+Fix coprime positive integers $x\ne y$ and weights $-x,0,y$. The project
+note on approximation (28 December) suggests combining the middle and
+end rows into a single two-size flow cover instance. Here are the details,
+including the cost issue in the reverse direction. Flow cover demands can
+be rounded up to integers because every task height is integral.
+
+\paragraph{From a certificate instance to covers.}
+Guess the runs as above, retaining at most one row at either extreme.
+At the left end guess the number $p$ of lifted $y$ items. At the right
+end guess the number $q$ of dropped $-x$ items. A missing end imposes no
+constraint. At the left end the remaining demand for neutral lifts is
+$\max\{0,\lceil(b_L-(x+y)p)/x\rceil\}$. At the right end the demand
+for neutral drops is $\max\{0,\lceil(b_R-(x+y)q)/y\rceil\}$. Minimize
+the neutral cost exactly by trying each possible number serving both
+ends, then taking cheapest items from the two exclusive classes.
+
+On the ordered rows, replace the end demands by $yp$ and $xq$.
+Every $y$ item has height $y$ on the rows where it lifts, omitting
+the right end. Every $-x$ item has height $x$ where it drops, omitting
+the left end. Both supports are intervals, including when the middle
+run is empty. Every feasible cover plus the neutral solution certifies
+the bound. The actual counts of an optimum are among the guesses.
+An $\alpha$-approximation for these covers therefore preserves the
+factor for certificates.
+
+\paragraph{From a cover instance to certificates.}
+Use the construction of Lemma~2 in the draft. If events coincide, order
+them at the boundary, keeping the original demands on the original gaps
+and zero on artificial gaps. Consecutive gaps with identical active sets
+can first be merged using the maximum demand. Assume the full set of tasks
+covers all demands. Give each core item its task cost and each neutral
+item cost $1+\sum_i c_i$, summing over tasks. Discard queries to known
+items. If a certificate queries any neutral, replace it by all tasks at
+lower cost. Otherwise it queries at most the $n$ core items. The filling
+argument of Lemma~2 applies to every such certificate and yields a cover
+of the same cost. Conversely every cover gives a certificate of the
+same cost. For unit costs keep the original construction and replace
+any certificate with more than $n$ queries by all tasks. This proves
+transfer in both directions for the fixed pair of heights.
+
+\begin{thebibliography}{1}\small
+\bibitem{cristi} A.~Cristi and A.~Wiese.
+\href{https://doi.org/10.4230/LIPIcs.STACS.2020.44}{Better Approximations for General Caching and UFP-Cover Under Resource Augmentation}.
+STACS 2020, 44:1--44:14.
+\end{thebibliography}
+\end{document}

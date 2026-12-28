@@ -1,0 +1,113 @@
+\section{Certifying the exact value}\label{sec:exact}
+
+An \emph{equality certificate} requires $D(S)=D(T)$ for every possible $S$. Even the
+tight lower bound $D(S)\ge D(T)$ can cost much less. For $k=1$, take one known score $1$
+of weight zero and $n$ scores in $[0,2]$ of weight one, all realized at zero. The lower
+bound costs nothing, but equality requires all $n$ queries. Conversely, if all items have
+the same weight then equality costs nothing even when the top set is unknown.
+
+Call an item \emph{variable} after $Q$ if it belongs to some possible sets and is absent
+from others. This concerns membership, so even an item of known score can be variable.
+
+\begin{lemma}\label{lem:variable}
+$Q$ certifies equality if and only if all variable items after $Q$ have the same weight.
+The condition is vacuous when there are none.
+\end{lemma}
+\begin{proof}
+If the condition holds, the fixed members and the number of variable members determine
+the total. To prove necessity, order the remaining lower and upper endpoints. For this
+proof only, split coincident endpoints of the same item into consecutive events, lower
+first. Different items already have distinct ranks. This refinement preserves every
+possible set, since possibility is equivalent to $U_i^Q>L_j^Q$ for all $i\in S,j\notin S$
+by assigning the upper endpoints inside $S$ and the lower endpoints outside.
+
+At a cut in this order the family of choices is still all $k$-sets between $\I_c$ and
+$\H_c$ by inclusion. The feasible cuts $|\I_c|\le k\le|\H_c|$ form an interval, as do
+the \emph{strict} cuts $|\I_c|<k<|\H_c|$. At adjacent feasible cuts the two families
+are nested because just one endpoint changes sides. A non-strict feasible cut has
+a singleton family. Thus if there is no strict cut all choices coincide. Otherwise
+the singleton families on either side contribute no choice beyond the strict cuts.
+
+At a strict cut, any two items of $\H_c\setminus\I_c$ can be exchanged while keeping
+the other $k-1$ members fixed, since we choose at least one but fewer than all flexible
+items. Equality forces these items to have the same weight. Consecutive strict cuts
+share a flexible item, since at most one item changes status and each flexible set
+has size at least two. Thus one weight suffices throughout. Every variable item is
+flexible at some strict cut, since it cannot go directly from forced in to forced out
+in the refined order.
+\end{proof}
+
+\begin{theorem}\label{thm:exact}
+For arbitrary rational item weights, even when the number of distinct weights is part
+of the input, a minimum-cost equality certificate can be found in $O(N^2\log N)$ operations
+with nonnegative rational costs, or $O(N^2)$ operations with equal costs.
+\end{theorem}
+\begin{proof}
+For $k=N$ return the empty set. First include a cheapest certificate identifying $T$.
+It must separate all remaining lower endpoints in $T$ from all upper endpoints outside
+$T$, since otherwise an outsider can beat a member. For each separating cut between
+the $(k+1)$-st and $k$-th realized ranks in decreasing order (including the former
+only), query precisely the members with $L_i\le c$ and outsiders with $U_i>c$.
+Trying these cuts costs $O(N^2)$ even by direct counting.
+
+For each occurring weight $w$ form $J=\{i:d_i=w\}$, $n_w=|J|$, $r=|J\cap T|$,
+$P=T\setminus J$ and $M=[N]\setminus(T\cup J)$. By Lemma~\ref{lem:variable} it
+suffices to keep $P$ in and $M$ out for some $w$. Skip $r=0$ or $r=n_w$, as this
+would fix all of $T$. Consider cuts $0\le b\le a\le G$ and require
+\begin{equation}\label{eq:twocuts}
+\begin{aligned}
+ L_i^Q &> a &&(i\in P), & |\{i\in J:U_i^Q>a\}|&\le r,\\
+ U_i^Q &\le b &&(i\in M), & |\{i\in J:L_i^Q>b\}|&\ge r.
+\end{aligned}
+\end{equation}
+These conditions suffice. At most $|P|+r=k$ items can be above $a$, including all of
+$P$, and at least $k$ must be above $b$, excluding all of $M$.
+
+Conversely suppose $P$ and $M$ are fixed as required but $T$ is not unique. In $J$
+let $a$ be the $(r+1)$-st largest $U_i^Q$ and $b+1$ the $r$-th largest $L_i^Q$.
+If $a<b+1$, the $r$ winners within $J$ are fixed, a contradiction. If any lower
+endpoint in $P$ were at most $a$, set all of $P$ to their lower endpoints and $J$
+to their upper endpoints. At least $r+1$ members of $J$ beat the weakest member of
+$P$, leaving it outside the top $k$. Likewise if an upper endpoint in $M$ exceeded
+$b$, set all of $M$ high and $J$ low. The strongest member of $M$ then beats all
+but at most $r-1$ members of $J$ and enters the top $k$. Both arguments use distinct
+ranks across items. This proves necessity. Each of $a,b$ has at most $2n_w$ candidates,
+drawn respectively from $U_i,s_i$ and $L_i-1,s_i-1$ for $i\in J$.
+
+For fixed cuts discard the pair if even disclosing all scores violates
+\eqref{eq:twocuts}. Outside $J$, query exactly the items violating their inequalities.
+Inside $J$ the two requirements are
+\[
+ x=\pos{|\{i\in J:U_i>a\}|-r}\ \text{drops at }a,\qquad
+ y=\pos{r-|\{i\in J:L_i>b\}|}\ \text{lifts at }b.
+\]
+Partition useful queries into drops only, lifts only and both. Try every number $h$
+taken from the third class. The cheapest $h$ of these and the cheapest
+$\pos{x-h},\pos{y-h}$ of the first two classes are optimal for this $h$, skipping
+infeasible counts. Sort once by cost, then filter and form prefix sums in $O(N)$
+time per pair. Since $\sum_w n_w^2\le N^2$, this gives a first $O(N^3)$ algorithm.
+
+\emph{Unequal costs.} Fix $a$ and sweep $b$. The cost as a function of the
+number of shared queries is discretely convex. Its leftmost minimizer moves by
+at most two when $b$ advances by one rank. This permits $O(\log N)$ work per
+step. There are $O(N)$ choices of $a$ across all classes and $O(N)$ steps per
+choice. Appendix~\ref{app:sweep} proves the update bound and gives the data
+structure, yielding $O(N^2\log N)$ operations.
+
+\emph{Equal costs.} The minimum additional count is $x+y-\min(x,y,z)$, where $z$ counts
+queries serving both. Indeed at most $\min(x,y,z)$ required pairs can share a query,
+and after using these shared queries the remaining requirements can be filled
+because the pair passed the full-disclosure test. Each item in $J$ contributes one
+to $z$ on the rectangle $[s_i,U_i)\times[L_i,s_i)$ of $(a,b)$ values. On the sorted
+candidate grid all counts $z$ follow from four signed corner updates per rectangle
+and two prefix sums, one along each axis. Rank histograms and cumulative sums in
+$O(N)$ time per class give the one-dimensional counts, feasibility tests and grid
+indices. Thus all work for a class takes $O(N+n_w^2)$ operations. Summing gives
+$O(N^2)$. Retain a minimizing pair and recover the queries in a final scan.
+\end{proof}
+
+The equal-cost implementation also uses a smaller grid when $J$ is large. For any
+feasible pair we may increase $a$ to $\min_{i\in P}L_i^Q-1$ and decrease $b$ to
+$\max_{i\in M}U_i^Q$, using $G$ and $0$ for empty sets. This only relaxes the two
+counts in $J$. The implementation uses sorting and blocks of rows for convenience.
+The quadratic bound above is for the histogram implementation.

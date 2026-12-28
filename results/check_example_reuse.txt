@@ -1,0 +1,7 @@
+largest union lower bound on extra queries to certify a strict win {'scorer': 'dot', 'request': 7, 'part': 32, 'a': 1, 'b': 4, 'D': 8, 'equality': 2444, 'union_size': 2449, 'lower': {'status': 'yes', 'first': 2333, 'union': 2333, 'base': 2333}, 'sign': {'status': 'no', 'first': 1433, 'union': 1433, 'base': 108}}
+base 107 no
+base 108 yes
+union 1432 no
+union 1433 yes
+first 1432 no
+first 1433 yes

@@ -1,0 +1,4 @@
+reduction: original instances 488 plus one expanded strict copy each
+reduction: complete score oracle on 84 instances, 78336 query sets, 4435236 score triples grid points
+two equal-size lists: k = 4,5,6,7, 21760 query sets, 5380020 score triples grid points
+all checks passed

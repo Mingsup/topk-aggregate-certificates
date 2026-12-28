@@ -1,0 +1,197 @@
+\section{Dynamic programming for bounded width}\label{app:width}
+
+We give the algorithm for Theorem~\ref{thm:width}(b).
+All cuts and ranks are as in Section~\ref{sec:model}. A known item
+($L_i=U_i$) is treated as fixed at no cost and is never charged.
+In describing events we give it the same status as a queried item.
+A lower event occurs at $L_i^Q$ and increases $r$ by one.
+An upper event occurs at $U_i^Q$ and decreases $z$ by one.
+These events coincide for a fixed item. No rank belongs to two items.
+Let $[c_0,c_1]$ be the feasible cuts. We have $r_{c_0}=z_{c_1}=0$,
+since $r_0=k-N<0$ and $z_G=-k<0$.
+
+\subsection{Boundary data}
+
+We enumerate the following descriptions, retaining the cheapest
+solution over all consistent descriptions. There are two cases.
+
+\paragraph{A nonempty middle interval.}
+Let $a,b$ be the first and last cuts with $r_c,z_c>\rho$.
+Then $r_a=z_b=\rho+1$. Guess $a,b$ and the weight $\beta$ of
+Lemma~\ref{lem:width-core}. Call items of weight $\beta$ neutral.
+Guess the nonneutral members $E_a,E_b$ of $M_a,M_b$.
+Each list has at most $\rho$ lighter and at most $\rho$ heavier items.
+Guess two lists of ranks:
+\[
+ X=\{\text{lower events in }[c_0,a]\},\qquad
+ Y=\{\text{upper events in }[b+1,c_1+1]\}.
+\]
+Each list has $\rho+2$ entries. Mark each entry as queried or unqueried,
+using the convention for known items. We recover $c_0=\min X$ and
+$c_1=\max Y-1$.
+
+\paragraph{No middle interval.}
+Let $a=b$ be the last feasible cut with $r_a\le\rho$.
+If $a=c_1$ then $z_a=0$. Otherwise $r_{a+1}>\rho$ forces
+$z_{a+1}\le\rho$, so $z_a\le\rho+1$.
+Guess $a$, both counts there, and the entire set $M_a$ of size
+$r_a+z_a\le2\rho+1$. In this case declare every item nonneutral
+and set $E_a=E_b=M_a$. Guess the same marked lists $X,Y$,
+of sizes $r_a+1,z_a+1$, respectively. The common cut is checked by
+the two outer scans. There is no middle scan.
+
+\paragraph{Consistency.}
+Require $c_0\le a\le b\le c_1$, $r_a=|X|-1$ and $z_b=|Y|-1$.
+The owner of every listed event must take the marked status, so that
+the lower events in $[c_0,a]$ are exactly $X$ and the upper events in
+$[b+1,c_1+1]$ are exactly $Y$.
+Check this equality item by item. For each permitted status of item $i$,
+form its lower and upper events, keeping only those in the respective
+windows. Require both resulting lists, including the marks, to equal
+the entries of $X$ and $Y$ owned by $i$, even when a list is empty.
+For nonneutral $i$ also require its membership in $M_a,M_b$ to agree
+with $E_a,E_b$. Discard a description if any listed rank has no owner
+or any item has no status passing all these tests.
+
+The two prescribed counts still have to be enforced. Together with
+the event lists they imply $r_{c_0}=0$, $z_{c_1}=0$ and infeasibility
+outside $[c_0,c_1]$. Monotonicity then gives every feasible cut,
+including both boundaries. In the first case it also puts $r_c,z_c$
+above $\rho$ throughout $[a,b]$.
+
+\subsection{Separating decisions at the boundaries}
+
+Use the following partition of the items, with the original, unqueried
+endpoints. A status forced by the consistency tests must be respected
+in whichever part makes the decision.
+\begin{center}
+\small
+\begin{tabular}{@{}cll@{}}
+\toprule
+Group & Condition & Where the cost is charged\\
+\midrule
+1 & $U_i\le a$ & Lower scan\\
+2 & Nonneutral, $L_i\le a<U_i$ & Fixed by $E_a$\\
+3 & Nonneutral, $a<L_i\le b$ & Middle scan\\
+4 & Neutral, $U_i>a$ and $L_i\le b$ & Boundary counts\\
+5 & $L_i>b$ & Upper scan\\
+\bottomrule
+\end{tabular}
+\end{center}
+Group 2 leaves exactly the members of $E_a$ unqueried.
+The effective membership of all nonneutral items at both boundaries
+is already prescribed. To enforce the two counts, let $\nu_a$ count
+unqueried neutral items with $L_i\le a<s_i$, and $\nu_b$ those with
+$s_i\le b<U_i$. Their required values are
+\begin{align*}
+ \nu_a &= |\{i:s_i>a\}|-|\{i\in E_a:s_i>a\}|-(k-r_a),\\
+ \nu_b &= k+z_b-|\{i:s_i>b\}|-|\{i\in E_b:s_i\le b\}|.
+\end{align*}
+Indeed, $\I_a$ removes from the realized items above $a$ exactly
+those still undecided there, while $\H_b$ adds to the realized
+items above $b$ those undecided there with $s_i\le b$.
+Without neutral items both right sides must vanish.
+
+Only group 4 can contribute to these neutral counts. Subtract the
+contributions of forced unqueried items. Partition the remaining
+free items by the two predicates defining $\nu_a,\nu_b$. Enumerate
+how many items satisfying both predicates are left unqueried, then
+the required numbers satisfying just one predicate are fixed.
+Reject infeasible counts. In each group leave the most expensive
+items unqueried up to the required number, and leave all free items
+satisfying neither predicate unqueried. This minimizes the cost of
+group 4.
+
+\subsection{Middle scan}
+
+For $a\le c\le b$ in the first case, keep as state the set $E_c$
+of nonneutral members of $M_c$. Reject states with more than $\rho$
+items on either side of $\beta$. Since $r_c,z_c>\rho$, the $r_c$
+lightest items take every lighter item, no heavier item, and fill
+the rest with neutral items. The reverse holds for the $r_c$ heaviest.
+Consequently \eqref{eq:window} reduces to
+\begin{align*}
+ B_c-\sum_{i\in E_c}\pos{\beta-d_i}&\ge v,&
+ B_c+\sum_{i\in E_c}\pos{d_i-\beta}&\le v+t,\\
+ B_c&=k\beta+\sum_{i:s_i>c}(d_i-\beta)
+            -\sum_{\substack{i\in E_c\\s_i>c}}(d_i-\beta).
+\end{align*}
+Here $B_c=D(\I_c)+r_c\beta$. Its expression uses the realized
+scores and $E_c$ alone, so no neutral identity is needed.
+
+Start at $E_a$. At each group 3 lower rank $L_i$ either pay $c_i$
+and keep the item out of the state, or leave it unqueried and insert
+it. If $L_i=U_i$, keep it out at no cost. At $U_i$ remove $i$ if
+present. Check the inequalities initially and after each rank,
+including realized ranks that change only $B_c$. Keep the minimum
+cost for each surviving state. Require final state $E_b$.
+The identity of a vanished item is no longer needed because its
+weight has no further uncertain contribution.
+
+\subsection{Outer scans}
+
+Scan down from cut $a$ to $c_0$. The events in $X$ determine $r_c$.
+The initial forced weight is
+\[
+ D(\I_a)=\sum_{i:s_i>a}d_i
+       -\sum_{\substack{i\in E_a\\s_i>a}}d_i-\nu_a\beta ,
+\]
+omitting the last term when there are no neutral items.
+At each lower event crossed downwards add its owner's weight to the
+forced weight. Thus $D(\I_c)$ is determined throughout this scan.
+
+The state at $c$ consists of the two multisets of the $r_c$ smallest
+and the $r_c$ largest weights in $M_c$. At $a$ in the first case take
+the lighter members of $E_a$ and fill to $\rho+1$ with $\beta$ for the
+first multiset. Use the heavier members analogously for the second.
+This is possible since $|M_a|\ge2\rho+2$. In the second case use
+the guessed set $M_a$ directly. Check \eqref{eq:window} at $a$ and
+after each transition to a feasible cut.
+
+In moving from $c$ to $c-1$, perform the following updates in order.
+\begin{enumerate}\setlength{\itemsep}{2pt}
+\item If $c=U_i$, the item belongs to group 1. Choose an allowed
+status and pay its cost if queried. If left unqueried, insert its
+weight into both multisets, dropping a largest entry from the lower
+multiset and a smallest entry from the upper to keep their sizes.
+\item If $c\in X$, decrease $r$ by one. Only an unqueried owner leaves
+$M$. If the owner is unqueried and its weight occurs in the lower
+multiset, delete one copy of that weight. Otherwise delete a largest
+entry from that multiset. For the upper multiset exchange
+largest and smallest. The rule also handles repeated weights.
+\end{enumerate}
+The second update is exact because the required multiset shrinks by
+one as at most one item departs. No previously unrecorded entry can
+be needed. If $s_i=U_i$ the order of the two updates makes the single
+decision respect the marked event. At $c_0$ include any charge due
+at $U_i=c_0$ without going to an infeasible cut. Items with $U_i<c_0$
+can be left unqueried.
+
+For the upper scan reverse each rank $x$ to $G+1-x$, exchange the
+roles of lower and upper endpoints, and select the $N-k$ discarded
+items. An original cut $c$ becomes $G-c$, interchanging $r$ and $z$.
+With $D_{\rm all}=\sum_i d_i$ the new target interval is
+$[D_{\rm all}-v-t,D_{\rm all}-v]$. This is the lower scan with
+event list $Y$ in reverse order and charges exactly group 5.
+
+\paragraph{Correctness and running time.}
+For any consistent description, group 2 is fixed and group 4 fixes
+the counts at the boundaries. In the lower scan any change from an
+item outside group 1 is specified by $X$ and the initial state.
+The upper scan has the corresponding property for group 5 and $Y$.
+The middle scan depends only on group 3 and its prescribed boundary
+sets. The five costs therefore add without conflict. Every returned
+solution passes \eqref{eq:window} at all feasible cuts. Conversely,
+each certificate induces one of the enumerated descriptions, and
+its choices follow allowed transitions. The minimum over descriptions
+is the optimum. Backtracking through the minimum-cost states recovers
+a query set.
+
+Each description has $O(\rho+1)$ entries from sets of size $O(N)$.
+The middle state stores at most $2\rho$ identities, and each outer
+multiset at most $\rho+1$ weights. There are $O(N)$ ranks. Each
+transition and each count computation takes polynomial time, giving
+$N^{O(\rho+1)}$ operations including the enumeration. When $\rho>N$
+the enumerations can be capped by the numbers of available ranks and
+items. Sums, comparisons and floors of the input rationals used here
+have polynomial bit complexity.

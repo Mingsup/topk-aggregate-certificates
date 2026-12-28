@@ -9,16 +9,18 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
 \newcommand{\pos}[1]{(#1)^{+}}
 \newcommand{\I}{I}
 \renewcommand{\H}{H}
 \newcommand{\none}{\varnothing}
 
-\title{Minimum Certificates for Top-$k$ Comparisons:\\ A Complexity Dichotomy}
+\title{\vspace{-1.4em}Minimum Certificates for Top-$k$ Aggregates\\
+  \Large Lower Bounds, Exact Values, and Bounded Error}
 \author{MINGRUI LI\\[2pt]
   \normalsize Northwestern University\\
   \normalsize\texttt{mingruili2027@u.northwestern.edu}}
-\date{25 December 2026}
+\date{28 December 2026}
 
 \input{numbers.tex}
 % keep local file paths out of the PDF
@@ -27,35 +29,60 @@
 \maketitle
 
 \begin{abstract}
-The scores of $N$ items are hidden but known to lie in given intervals, and a query reveals one
-score. Let $T$ be the set of the $k$ items with the highest scores. We ask for the cheapest set of
-queries that proves a statement about $T$ without necessarily identifying $T$: that a list contains
-at least $v$ items of $T$, or that one list contains at least $v$ more of them than another. In
-general, items have weights from a fixed set $W$, and the claim is a lower bound on the total weight
-of $T$. We show that a set of queries is a proof exactly if, at every threshold, one of $|W|$
-inequalities holds, and that each query adds a fixed amount to each inequality. It follows that a
-cheapest proof can be found in polynomial time if $W$ has two values (one list) or three equally
-spaced values (two lists). For every other fixed $W$ the problem is NP-complete, even if all queries
-cost the same; a constant-factor approximation remains possible. The hardness proof adapts a recent
-reduction of Vu-Le for caching with two page sizes. We checked the statements by computer on small
-instances and, on recommendation data, compare the cost of proving a comparison with the cost of
-identifying~$T$.
+A score determines whether an item enters the top $k$. A separate weight
+determines what it contributes to the total. Given the realized scores and
+their intervals, which scores must we reveal to guarantee a claim about
+that total under every remaining completion?
+
+For a lower bound, finding a cheapest certificate takes polynomial time
+for at most two weights or three equally spaced weights. For every other
+fixed rational weight set, the budget problem is NP-complete even when
+the bound equals the realized total. Proving equality can cost more, yet
+a cheapest proof takes $O(N^2\log N)$ operations for arbitrary rational
+weights and nonnegative costs. For weights $\{-1,0,1\}$, either bound
+alone is tractable. For both together the budget problem is NP-complete
+when the interval width $t$ is part of the input. For integer weights
+we give an $N^{O(t+1)}$ algorithm. Even for these three weights, the
+Exponential Time Hypothesis rules out $f(t)N^{o(t)}$ time.
 \end{abstract}
 
 \section{Introduction}
 
-Suppose that an expensive model ranks $N$ candidates, and that two cheap models each propose a list
-of candidates, $A$ and $B$. Which list contains more of the expensive model's top $k$? Computing all
-expensive scores answers the question. Often, however, a score can be bounded at low cost, for
-example from the first coordinates of an inner product or from the first trees of an ensemble, and
-then only some scores have to be computed in full. One could compute scores until the top-$k$ set $T$
-is known, but this can be wasteful. In Figure~\ref{fig:example}, every proof of what $T$ is needs six
-scores, while two scores prove that $A$ contains more of $T$ than~$B$.
+Two models propose lists $A$ and $B$. Which list contains more of an
+expensive model's top $k$? Partial computations, such as the first trees
+of an ensemble, give intervals for the scores. In Figure~\ref{fig:example},
+identifying the top set requires six full scores. Two suffice to prove
+that $A$ wins.
 
-We study the smallest such proofs. Given the intervals and, in hindsight, all scores, which scores
-have to be shown so that the claim holds however the remaining scores are completed? We call such a
-set a \emph{certificate}. Its minimum cost depends only on the instance, and no algorithm that
-queries scores until the claim is proved can pay less.
+A \emph{certificate} reveals enough scores for a claim to hold under
+every completion of the remaining intervals. Given all scores in hindsight,
+we minimize the cost of the revealed subset. This optimum lower-bounds
+what any correct querying algorithm must pay on that instance.
+
+Suppose $A$ leads by three hits. We can efficiently find a cheapest proof
+that the lead is at least three, or exactly three. A lead between three
+and five is also tractable because the width is fixed. Allowing the width
+to vary with the input makes the joint problem NP-hard.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Claim about the total & At most two & Three equally & All other\\
+ & weights & spaced weights & fixed weight sets\\
+\midrule
+Lower bound & P & P & NP-complete\\
+Exact value & P & P & P\\
+Interval of fixed width & P & P & P\\
+Interval of input width & P & NP-complete & NP-complete\\
+\bottomrule
+\end{tabular}
+\par\smallskip
+\parbox{0.92\linewidth}{\footnotesize
+Budget decision for fixed rational weight sets (Theorems~\ref{thm:dichotomy},
+\ref{thm:exact} and~\ref{thm:width}). Each P entry also gives
+a polynomial algorithm for finding a cheapest certificate.}
+\end{center}
 
 \begin{figure}[t]
 \centering
@@ -70,50 +97,78 @@ least~$1$.}
 \label{fig:example}
 \end{figure}
 
-\paragraph{Results.}
-\begin{itemize}\setlength{\itemsep}{2pt}
-\item \emph{A criterion} (Theorem~\ref{thm:criterion}). For each threshold, the claim reduces to one
-  of $|W|$ linear inequalities, where $W$ is the set of item weights, and a query adds a fixed amount
-  to each of them. A cheapest certificate is a cheapest way to cover a line by intervals.
-\item \emph{Easy cases.} For one list, $O(N\log N)$ time for arbitrary query costs
-  (Theorem~\ref{thm:one}). For two lists, polynomial time for arbitrary query costs
-  (Theorems~\ref{thm:middle} and~\ref{thm:two}), also for sums over several requests.
-\item \emph{A dichotomy} (Theorem~\ref{thm:dichotomy}). For a fixed set $W$ of weights the problem is
-  polynomial if $|W|\le 2$ or if $W$ consists of three equally spaced numbers. For every other $W$ it
-  is NP-complete, even with equal query costs, but it can be approximated within a constant factor
-  (Proposition~\ref{prop:approx}).
-\end{itemize}
-The dividing line has a simple reason. At a threshold where an item of middle weight is the marginal
-one, the items of the other two weights matter by their distance to the middle weight. If the two
-distances agree, we cover a line by intervals of one height, which is easy. If they differ, there are
-two heights, and the problem is hard.
+\paragraph{Why the weight gaps matter.}
+Consider certifying that $A$ achieves at least a specified fraction of
+$B$'s hits. A factor of one gives weights $-1,0,1$. A factor of $95\%$
+on disjoint lists gives $-19,0,20$ after scaling. The first comparison
+is tractable. The second is NP-hard even when the realized ratio equals
+$95\%$ and the denominator stays positive. The same hardness holds for
+every fixed positive rational factor other than one. Certifying the
+\emph{exact} ratio is tractable in all these cases.
+
+\paragraph{From one bound to two.}
+Section~\ref{sec:model} turns a lower bound into covering requirements along
+a line. Sections~\ref{sec:one} and~\ref{sec:two} solve the one-list and
+two-list cases. For three weights, the distances to the middle weight
+determine the two possible contributions to a covering requirement.
+Equal distances give one height. Unequal distances encode a hard
+covering problem (Section~\ref{sec:hard}).
+
+Equality imposes a different restriction. All items whose membership
+can still change must have the same weight. Section~\ref{sec:exact} uses
+this fact to optimize equality certificates. Section~\ref{sec:separation}
+shows that even an optimal proof of a tight lower bound may be completely
+disjoint from every cheapest proof of equality.
+
+Section~\ref{sec:width} explains what remains of the equality structure
+when the total may vary. If distinct weights differ by at least $g$, a
+width $t$ allows only $O(t/g)$ exceptions to a common weight at cuts
+with enough places on each side. Remembering these exceptions gives the
+algorithm. A reduction from \textsc{Clique} shows why their number
+must enter the exponent under the Exponential Time Hypothesis (ETH).
 
 \paragraph{What is not new.} Henke~\cite{henke} described which selections are possible when values
 are only known to lie in intervals, and how to find the worst one for fixed information; this is our
-Lemma~\ref{lem:possible} and the starting point of Theorem~\ref{thm:criterion}. The central step of the
-hardness proof is adapted from Vu-Le~\cite{vule}. We did not find the question of minimum
-certificates for counts and differences in the literature, but our search was not exhaustive.
+Lemma~\ref{lem:possible} and the starting point of Theorem~\ref{thm:criterion}.
+Amarilli et al.~\cite{amarilli} give a general swap criterion for a fixed partial order.
+Our equality algorithm uses interval structure to optimize which scores to reveal.
+The one-sided hardness proof in Section~\ref{sec:hard} adapts a
+construction of Vu-Le~\cite{vule}. The two-sided lower bound in
+Section~\ref{sec:width-hard} uses a separate reduction from \textsc{Clique}.
 
 \section{Model and criterion}\label{sec:model}
 
-There are $N$ items. Item $i$ has a known weight $d_i$ from a fixed finite set $W$ of rational
+There are $N$ items. Item $i$ has a known weight $d_i$ from a finite set $W$ of rational
 numbers, a hidden score $s_i$, and known bounds $L_i\le s_i\le U_i$. For $1\le k\le N$ let $T$ be the
 set of the $k$ items with the highest scores, and write $D(S)=\sum_{i\in S}d_i$ for a set $S$ of
 items. Querying item $i$ reveals $s_i$ and costs $c_i\ge 0$. After the items of a set $Q$ have been
 queried, item $i$ has the bounds $L_i^Q=U_i^Q=s_i$ if $i\in Q$, and $L_i^Q=L_i$, $U_i^Q=U_i$
-otherwise. A set $S$ of $k$ items is \emph{possible} after $Q$ if it is the top-$k$ set for some
-choice of scores within these bounds. The set $Q$ is a \emph{certificate} for $D(T)\ge v$ if
-$D(S)\ge v$ for every possible $S$. Since $T$ itself is possible, this requires $v\le D(T)$, which we
-assume from now on; then the set of all items is a certificate. We look for one of minimum cost.
+otherwise. The uncertainty set is the Cartesian product of the remaining intervals.
+A set $S$ of $k$ items is \emph{possible} after $Q$ if it is the top-$k$ set for some
+completion. A \emph{lower-bound certificate} for $D(T)\ge v$ requires $D(S)\ge v$ for
+every possible $S$. We assume $v\le D(T)$ so querying everything suffices.
+An \emph{equality certificate} requires $D(S)=D(T)$ for every possible $S$.
+An \emph{interval certificate} for $[v,v+t]$ requires
+$v\le D(S)\le v+t$ for every possible $S$, where $t\ge0$ and
+$v\le D(T)\le v+t$. The width $t$ measures uncertainty in the total.
+The input intervals $[L_i,U_i]$ describe uncertainty in individual scores.
+We minimize $\sum_{i\in Q}c_i$ given the realized scores. Until Section~\ref{sec:exact},
+a certificate means a lower-bound certificate unless specified otherwise.
+
+We count comparisons and exact arithmetic operations. For bit complexity take rational
+input encoded in binary. Scores are only compared, and sums of input costs have polynomial
+bit length. For the dichotomy and approximation $W$ is fixed independently of the input.
 
 \emph{One list} $A$ is the case $d_i=1$ for $i\in A$ and $d_i=0$ otherwise, where $D(T)=|T\cap A|$.
 \emph{Two lists} $A,B$ are the case $d_i=[i\in A]-[i\in B]\in\{-1,0,1\}$, where
 $D(T)=|T\cap A|-|T\cap B|$. Upper bounds on $D(T)$ are lower bounds for the weights $-d_i$.
 Replacing every $d_i$ by $\alpha d_i+\beta$ with $\alpha>0$ replaces $v$ by $\alpha v+\beta k$ and
-changes nothing else, so only the ratios of the gaps between the numbers in $W$ matter.
+scales the width $t$ by $\alpha$. For fixed widths one must therefore
+keep track of the scale of the weights.
 
-\paragraph{Ranks and cuts.} Equal numbers that belong to different items are ordered by the index of
-the item. We sort all pairs of a number $L_i$, $s_i$ or $U_i$ and its item $i$ in this way and replace
+\paragraph{Ranks and cuts.} Relabel items so the smaller index wins a tie. All comparisons
+of scores use lexicographic keys $(x,-i)$, larger first for selection. We sort the keys
+for every $x\in\{L_i,s_i,U_i\}$ in increasing order, coalesce identical keys, and replace
 the numbers by their ranks $1,\dots,G$, where $G\le 3N$. Different items never share a rank. From now
 on $L_i,s_i,U_i$ denote ranks. A \emph{cut} $c\in\{0,\dots,G\}$ separates the ranks up to $c$ from the
 ranks above $c$. For a cut $c$ let
@@ -213,17 +268,14 @@ $a<G$, then $\Phi_1(a+1;Q)\ge v$ by Theorem~\ref{thm:criterion}. If $a=G$, use $
 For a given $a$, the first condition can only be helped by lifts of items in $A$ and the second only
 by drops of items outside $A$. So a cheapest certificate for $a$ consists of the $v-|\I_a\cap A|$
 cheapest items of $A$ that are lifted at $a$ and the $|\H_{a+1}\setminus A|-(k-v)$ cheapest items
-outside $A$ that are dropped at $a+1$, where $\I_a$ and $\H_{a+1}$ are taken before any query. When
+outside $A$ that are dropped at $a+1$, where $\I_a$ and $\H_{a+1}$ are taken before any query and
+nothing is taken if a number is not positive. If there are too few such items, $a$ is impossible. When
 $a$ grows by one, $O(1)$ items enter or leave these two groups. Balanced trees that store partial
 sums of the costs give the totals for all $a$ in $O(N\log N)$ time.
 \end{proof}
 
-\paragraph{The exact value.} To prove $|T\cap A|=v$ we also need that at least $k-v$ items of $T$ lie
-outside $A$, that is, a second pair of cuts $b,b+1$. For fixed $a$ and $b$, an item of $A$ can help by
-a lift at $a$ or by a drop at $b+1$, and an item outside $A$ by a lift at $b$ or by a drop at $a+1$.
-In each of the two groups we need the cheapest items that serve two needs. This is easy: try every
-number of items that serve both needs, and take the cheapest items of each kind. So the exact value
-can also be certified at minimum cost in polynomial time.
+Theorem~\ref{thm:exact} also gives a minimum-cost certificate for the exact hit count
+by taking $d_i=[i\in A]$.
 
 \section{Two lists}\label{sec:two}
 
@@ -289,39 +341,48 @@ follows to the three conditions of Theorem~\ref{thm:middle}.
 \item An item of $Z$ adds $1$ at $e$ if it is lifted there, $1$ at $f$ if it is dropped there, and
   nothing in the run.
 \end{itemize}
-Let $\alpha=v-\Phi_{-1}(e;\none)$ and $\beta=v-\Phi_1(f;\none)$ be the deficits at the two ends. Fix
-numbers $p\le m$ and $q\le m$ and require that at least $p$ queried items of $P$ are lifted at $e$ and
-at least $q$ queried items of $M$ are dropped at $f$. Then the items of $Z$ have to add
-$\pos{\alpha-2p}$ at $e$ and $\pos{\beta-2q}$ at $f$. The cheapest way is found by trying every number
-of items that serve both ends, independently of the choice in $P\cup M$.
+Let $\alpha=v-\Phi_{-1}(e;\none)$ and $\beta=v-\Phi_1(f;\none)$ be the deficits at the two ends.
+At a missing end set its deficit, contributions and guessed count to zero. Fix
+integers $0\le p,q\le m$ and require that at least $p$ queried items of $P$ are lifted at $e$ and
+at least $q$ queried items of $M$ are dropped at $f$. Require items of $Z$ to add at least
+$\pos{\alpha-2p}$ at $e$ and $\pos{\beta-2q}$ at $f$. Try every number of items serving
+both ends, independently of the choice in $P\cup M$. These requirements suffice even if
+the actual lift and drop counts exceed $p,q$. Conversely the actual counts of an optimum
+are among the guesses, and its items in $Z$ meet these requirements for that guess.
 
 The choice in $P\cup M$ is a covering problem. Its rows are $e$, the cells of the run, and $f$, in this
 order. The demands are $p$, the deficits of $\Phi_0$ (or $0$ where they are negative), and $q$. An item of $P$ covers consecutive rows,
 where we ignore it at $f$, and so does an item of $M$, where we ignore it at $e$. Let $1,\dots,n$ be
-the rows and $F$ the number of items in $P\cup M$. Take nodes $0,\dots,n$, an arc from $r-1$ to $r$ of cost $0$ and
+the rows and $F$ the number of items in $P\cup M$. Discard a guess if any demand exceeds $F$.
+Take nodes $0,\dots,n$, an arc from $r-1$ to $r$ of cost $0$ and
 capacity $F$ minus the demand of row $r$, and for every item that covers the rows $r_1,\dots,r_2$ an
 arc from $r_1-1$ to $r_2$ of capacity $1$ whose cost is that of the item. In a flow of $F$ units from
 $0$ to $n$, all $F$ units pass every row, so the item arcs that pass row $r$ carry at least its demand.
-Conversely, every cover gives such a flow. So a cheapest cover is a cheapest integral flow.
+Conversely, send one unit along each chosen item arc and fill each short arc with $F$
+minus the coverage at that row. The total crossing each cut is $F$, so flow is
+conserved. Integral capacities admit an integral minimum-cost flow.
 \end{proof}
 
 With equal costs, each covering problem can also be solved greedily, by going through the rows in
 order and adding the item that reaches furthest. Our implementation does this and shares work between
-runs. For $N\approx 10^4$ and $m\approx 130$ it typically takes less than a second in Python.
+runs.
 
-\paragraph{Several requests.} Let $T_1,\dots,T_R$ be the top-$k$ sets of $R$ separate requests, and
+\paragraph{Several requests.} Suppose requests have disjoint query sets and independent
+completion choices, with two-list weights in $\{-1,0,1\}$. Let $T_1,\dots,T_R$ be their
+top-$k$ sets and
 let the claim be $D_1(T_1)+\dots+D_R(T_R)\ge V$. The smallest possible value of the sum is the sum of
 the smallest possible values. So a cheapest certificate consists of cheapest certificates for claims
 $D_j(T_j)\ge v_j$ with $\sum_j v_j\ge V$. Each $v_j$ takes at most $2k+1$ values, and dynamic
 programming over the requests finds the best ones. In this way one can certify that one system has a
 higher average recall than another over a set of test requests.
 
-\section{All other weights are hard}\label{sec:hard}
+\section{The dichotomy for lower bounds}\label{sec:hard}
 
 \begin{theorem}\label{thm:dichotomy}
 Let $W$ be a fixed finite set of rational numbers. If $|W|\le 2$, or if $W$ consists of three equally
 spaced numbers, certificates of minimum cost can be found in polynomial time. For every other $W$ it
-is NP-complete to decide whether there is a certificate with at most $C$ queries.
+is NP-complete to decide whether there is a certificate with at most $C$ queries,
+even for $v=D(T)$ and $N=2k$.
 \end{theorem}
 
 The first part is Theorems~\ref{thm:one} and~\ref{thm:two}; for $|W|=1$ there is nothing to prove.
@@ -336,7 +397,7 @@ problem and from there to certificates. We start with the second step.
 $0,\dots,K$, where event $g$ lies between the gaps $g-1$ and $g$. There are $n$ intervals. Each one
 begins at an event, ends at a later one, is \emph{alive} in the gaps between them, and has a height in
 $\{x,y\}$. Every event is the beginning or the end of exactly one interval. Every gap $g$ has an
-integer demand $r_g$, with $r_0=r_K=0$. A \emph{cover} is a set of intervals such that in every gap
+integer demand $r_g\ge 0$, with $r_0=r_K=0$. A \emph{cover} is a set of intervals such that in every gap
 $g$ its alive members have total height at least $r_g$. We assume that all intervals together are a
 cover, and look for a smallest one. This is the problem known as unsplittable flow cover on a
 path~\cite{cristi}, with two sizes and equal costs.
@@ -356,13 +417,17 @@ From low to high, the ranks are used as follows.
 An interval of height $y$ becomes an item of weight $y$ with its lower bound at the first event, its
 score at the last event and its upper bound directly above the score. An interval of height $x$
 becomes an item of weight $-x$ with its score at the first event, its lower bound directly below the
-score and its upper bound at the last event. We call these $n$ items \emph{core} items. The numbers
+score and its upper bound at the last event. We call these $n$ items \emph{core} items. The integers
 $u_g,w_g\ge 0$ are chosen with
 \[
-  y\,u_g-x\,w_g=r_g-r_{g-1}-j_g,
+  y\,u_g-x\,w_g=\delta_g,\qquad \delta_g=r_g-r_{g-1}-j_g,
 \]
 where $j_g=y$ if an interval of height $y$ begins at event $g$, $j_g=-x$ if an interval of height $x$
-ends there, and $j_g=0$ otherwise. This is possible with $w_g<y$ because $x$ and $y$ are coprime. Let
+ends there, and $j_g=0$ otherwise. They exist: since $x$ and $y$ are coprime, one of the $y$ consecutive
+integers that start with $\max(0,\lceil-\delta_g/x\rceil)$ is a number $w_g$ with
+$x\,w_g\equiv-\delta_g\pmod y$, and then $u_g=(\delta_g+x\,w_g)/y$ is an integer and not negative. All
+demands lie between $0$ and $n\max(x,y)$, because all intervals together are a cover. So
+$|\delta_g|\le(n+1)\max(x,y)$, and as $x$ and $y$ are fixed, $u_g$ and $w_g$ are $O(n)$. Let
 $\kappa=\sum_g(u_g+w_g)$ be the number of known items, let $k=2n+\kappa$, and use $k+n$ neutral items.
 Then $T$ consists of neutral items, and $D(T)=0=v$.
 
@@ -433,8 +498,8 @@ one, and then the new one begins, if there is one. After row $Z$ all its interva
 We describe a cover by the intervals that are \emph{kept}, that is, not chosen. Let $\mu=2R$. In every
 gap we limit the total height of the alive kept intervals to $b(\mu-1)+a$ if two light intervals are
 alive and to $b\mu$ otherwise. In other words, the demand is the total height of the alive intervals
-minus this limit, and it is $0$ in the first and the last gap, where nothing is alive. Keeping nothing
-respects all limits, so all intervals together are a cover.
+minus this limit, or $0$ if the limit is larger. In the first and the last gap nothing is alive, so the
+demand is $0$ there. Keeping nothing respects all limits, so all intervals together are a cover.
 
 In every gap at most $\mu$ kept intervals are alive, since $\mu+1$ of them would have total height at
 least $b\mu+a$, or at least $b(\mu-1)+2a$ if two light ones are alive. If exactly $\mu$ kept intervals
@@ -495,34 +560,130 @@ Deciding whether a graph is $3$-colourable is NP-complete~\cite{gjs}. Lemmas~\re
 \ref{lem:tests} and~\ref{lem:embed} turn a graph into an instance with equal query costs and a number
 $C$ such that a certificate with at most $C$ queries exists if and only if the graph is
 $3$-colourable. The number of items is polynomial in the size of the graph, and the weights are fixed.
+In Lemma~\ref{lem:embed}, $N=n+\kappa+(k+n)=2k$ and $D(T)=v=0$.
+Undoing the positive affine transformation preserves $v=D(T)$.
 \end{proof}
 
+\paragraph{Multiplicative hit comparisons.}
+Write $h_A(S)=|S\cap A|$ and fix a positive rational multiplier $x/y$ in lowest terms.
+For two lists of length $k$, certifying
+$h_A(S)\ge (x/y)h_B(S)$ amounts to using target zero and
+$d_i=y[i\in A]-x[i\in B]$. For $x=y$ this is the polynomial case of
+Theorem~\ref{thm:two}. For every $x\ne y$ the unit-cost budget problem is
+NP-complete even for disjoint lists, with equality at the realized scores and
+$h_B(S)>0$ for every completion.
+
+To see why the list constraints preserve hardness, take the instance of
+Lemma~\ref{lem:embed} in the proof above and call its cutoff $k_0$.
+Put the items of weight $y$ in $A$, those of weight $-x$ in $B$, and the
+neutral items in neither. There are only $n+\kappa\le k_0$ nonneutral items.
+Add $x$ known items to $A$ and $y$ to $B$ above all original upper bounds.
+Raise the cutoff to $k=k_0+x+y$ and pad each list separately to length $k$
+with distinct known items below all original lower bounds. Every new top set
+consists of the original top $k_0$ and the $x+y$ permanent winners. Thus
+$h_B(S)\ge y$, the added contribution is $yx-xy=0$, and the realized hit
+counts are $x$ and $y$. Revealing a known score changes nothing, so removing
+such queries preserves validity, and any original certificate works unchanged.
+The minimum cost is preserved. When $h_B$ is always positive,
+proving an exact ratio of $x/y$ is equivalent to proving the exact total
+$y h_A-x h_B=0$, covered by Theorem~\ref{thm:exact}.
+
 \begin{proposition}\label{prop:approx}
-For every fixed $W$ and equal query costs, a certificate with at most $4|W|$ times the minimum number
-of queries can be found in polynomial time.
+For fixed $W$ with $m_W=|W|\ge3$ and arbitrary nonnegative query costs, a
+$(4m_W-7)$-approximation for a minimum-cost lower-bound certificate can be found
+in polynomial time.
 \end{proposition}
 \begin{proof}
-Let $Q^*$ be a smallest certificate. By Theorem~\ref{thm:criterion} there are weights $w(c)$ for $Q^*$
-that never decrease, so they divide the cuts into at most $|W|$ runs with constant weight. There are
-polynomially many such divisions, and we try all of them. For a fixed division we treat every run
-separately. In the run with weight $w$, item $i$ adds $|d_i-w|$ on a set of consecutive cuts
-by~\eqref{eq:gain}. So covering the deficits of $\Phi_w$ in this run is an unsplittable flow cover
-problem, for which a $4$-approximation is known~\cite{barnoy,cristi}. We skip divisions in which some
-run has no cover. The union of the solutions for all
-runs is a certificate by Theorem~\ref{thm:criterion}. For the division that belongs to $Q^*$, the set
-$Q^*$ solves each of the covering problems, so each solution has at most $4|Q^*|$ items.
+By Theorem~\ref{thm:criterion} the cuts for an optimal certificate $Q^*$ can be
+partitioned into at most $m_W$ increasing runs of constant weight. Enumerate all
+such divisions, allowing omitted weights. This is polynomial for fixed $W$.
+For a given division cover each run separately. Scale $W$ to integers by a common
+positive multiplier and round the scaled target up. Clip negative deficits to zero.
+If all queries together cannot cover a run, discard this division.
+
+On an interior weight $w$, each useful item supplies $|d_i-w|$ on consecutive
+cuts by~\eqref{eq:gain}. Apply the weighted $4$-approximation for unsplittable
+flow cover on a path~\cite{barnoy,cristi}. Zero-cost items may be taken first.
+For $\min W$, $\Phi_w$ is nonincreasing, so only the last cut of its run matters.
+For $\max W$ only the first cut matters. Solve each of these single demands
+exactly by a minimum-cost knapsack dynamic program, storing after each item the
+minimum cost for every attained gain capped at the demand. The demand is $O(N)$
+because the scaled weights are fixed and all items suffice.
+
+Take the cheapest union over all feasible divisions. For the division of $Q^*$,
+each run of weight $w$ can be covered by the items of $Q^*$ with $d_i\ne w$.
+Thus the price of each item of $Q^*$ is charged at most once per extreme run
+and four times per interior run, skipping its own weight. This totals at most
+$1+4(m_W-2)$ for an extreme item and $2+4(m_W-3)$ for any other item.
+The union certifies the bound by Theorem~\ref{thm:criterion}.
 \end{proof}
+
+\input{exact.tex}
+
+\input{separation.tex}
+
+\paragraph{Two intervals of width one.}
+The same instance illustrates how the location of the interval affects
+the cost. Write $\mathrm{OPT}_{[v,h]}$ for the minimum number of queries
+ensuring $v\le D(S)\le h$. In Proposition~\ref{prop:lists-gap},
+\[
+   \mathrm{OPT}_{[1,2]}=1,\qquad
+   \mathrm{OPT}_{[0,1]}=k-1.
+\]
+The score of $a$ puts it in every top set and $b$ is always outside,
+so $D(S)$ is always between zero and two. Showing that $p$ outranks $m$
+therefore suffices for $[1,2]$. For $[0,1]$ we must rule out a lead of
+two. With fewer than $k-1$ neutrals queried, the completion in the proof
+above still realizes that lead even if both $p$ and $m$ have been queried.
+Revealing $k-1$ neutrals suffices. The width controls the running time
+of the algorithm below, while the endpoints can strongly affect its answer.
+
+\clearpage
+\input{tolerance.tex}
 
 \section{Checks and an example}\label{sec:checks}
 
-\paragraph{Checks.} We compared the statements with programs that use only the definitions (Table~\ref{tab:checks}). For
-small instances, the reference program lists all query sets and all sets of $k$ items. For larger ones
-it is an integer program built on Theorem~\ref{thm:criterion}. There was no mismatch. To see whether such
-checks would notice a mistake, we also ran five versions of the fast algorithm for two lists with one
-deliberate error each; all five were noticed. The checks support the proofs but do not replace a review
-by a second person.
-
 \input{table_checks.tex}
+
+\paragraph{Checks.} Table~\ref{tab:checks} reports small-instance comparisons.
+For small sizes we enumerate query sets or possible top sets. The larger comparisons
+use an integer program based on Theorem~\ref{thm:criterion}, so they cannot independently
+validate that criterion. We count only completed solver comparisons with an optimal
+status. Five deliberately altered versions of the two-list algorithm
+each produced a discrepancy. A separate program rebuilds the constructions of
+Lemmas~\ref{lem:embed}--\ref{lem:colour} from their descriptions and checks intermediate claims.
+
+For equality we checked Lemma~\ref{lem:variable} on all $6{,}322{,}968$ query sets of
+$100{,}000$ random instances. We also checked the optimal costs and returned queries
+of both the cubic algorithm and the faster sweep, and the unit-cost optimum.
+For $62{,}743$ of these instances ($N\le5$) we additionally
+enumerated score assignments using each lower, realized or upper score. We exhausted
+another $5{,}184$ cases with $N=3$, binary scores and bounds, weights from $\{-1,0,2\}$,
+all $k$ and one fixed cost vector. For another $2{,}000$ instances with $9\le N\le60$
+we compared both weighted algorithms and checked each sweep witness using
+Theorem~\ref{thm:criterion} on $d$ and $-d$. No mismatch remained. The approximation guarantee
+is theoretical and was not tested.
+
+For Section~\ref{sec:separation} we independently enumerated all lower, realized
+and upper score choices on 84 small instances from the reduction, including
+variants with positive-width intervals. We tested all $78{,}336$ disclosure sets
+against the claims about the three optima. For Proposition~\ref{prop:lists-gap}
+we tested all $21{,}760$ disclosure sets for $k=4,5,6,7$. Both checks passed.
+Further checks on reusing certificates are reported in the supplementary note.
+
+For Theorem~\ref{thm:width}(a), we tested $12{,}604$ two-weight instances.
+For part (b), we enumerated $955{,}231$ query sets
+on $4{,}587$ small instances. We checked that the boundary descriptions
+cover every valid certificate, compared costs within each induced
+description, and compared the overall optima. Separate tests exercised
+$4{,}173$ middle scans. For part (c), we compared the two loads with
+cut extrema on $9{,}700$ query sets. On $188$ small graphs an integer
+program for the load constraints agreed with direct clique search.
+We found no discrepancies. Each of seven deliberately altered versions
+of the algorithm or reduction failed at least one test. These checks
+concern finite instances. They do not test asymptotic lower bounds.
+
+\input{table_example.tex}
 
 \paragraph{Example.} How much cheaper is it to prove a comparison than to identify $T$? As an
 illustration we use the large matrix of KuaiRec~\cite{kuairec}, with $N=10{,}728$ videos, and models
@@ -532,26 +693,41 @@ and an ensemble of $300$ regression trees. After part of the computation, a scor
 interval. For the inner product, the rest is bounded by the Cauchy--Schwarz inequality after a rotation,
 as in~\cite{fexipro}. For the ensemble, each remaining tree is bounded by the smallest and the largest
 value that it can still take for this user. For every user we start with the coordinates of largest
-typical size and with the trees of widest range. We take $k=100$, \exreq{} users and all $28$ pairs of
-cheap models.
+typical size and with the trees of widest range. We take $k=100$, the first \exreq{}
+users in a sorted evaluation split, and all $28$ pairs of cheap models. The unit of
+cost is one completed score. For each pair we orient the weights so that $D(T)\ge0$,
+keeping the original order on ties.
 
-\input{table_example.tex}
+For each comparison we divide the number of queries saved by the cost of
+identifying $T$ (Table~\ref{tab:example}). For the exact difference the six
+median savings range from $0.15\%$ to $10.00\%$. At 40 trees, even with a
+median of $9{,}478$ queries to identify $T$, the median saving is only $0.15\%$.
+For a strict win the medians range from $19.85\%$ to $100\%$. At 96 coordinates
+the intervals alone prove the winner in at least half the non-ties.
 
-Table~\ref{tab:example} shows the smallest number of scores that have to be completed. About halfway through
-the computation, proving which of two lists contains more of $T$ takes a median of $33$ scores for the
-inner product and $17$ for the ensemble, compared with $299$ and $177$ for identifying $T$. After $96$
-coordinates, the intervals alone prove the sign for more than half of the pairs. The pairs differ a lot,
-however, and in every row some pairs need almost as many scores as $T$ itself. When the intervals are
-wide, as after $40$ trees, most scores have to be computed in either case. Proving the full size of the
-difference saves much less. These are hindsight values for one dataset and one kind of bounds: they say
-what the shortest proof is, not what an algorithm would pay that does not know the scores.
+These are hindsight optima on one dataset with repeated users and lists.
+A query counts only completion of a score after the partial computation.
+A $100\%$ saving therefore still incurs the cost of that computation.
+The example uses weights $\{-1,0,1\}$ and only tractable claims.
+It measures neither adaptive savings nor performance on the hard cases.
+
+\paragraph{Can an optimal first stage be reused?}
+We tested whether \emph{some} minimum one-sided proof is contained in
+\emph{some} minimum equality proof. No such pair was found for $1{,}031$ of
+$4{,}200$ tight bounds and $830$ of $4{,}104$ strict wins. Among these failures
+the median extra cost of requiring the first proof to fit in a minimum equality
+proof lies between 12 and 20 queries for tight bounds and between 7 and 9 for
+wins. These are first-stage penalties. Partial reuse can still be possible.
+The supplementary note gives the tests and bounds.
 
 \section{Related work}\label{sec:related}
 
 \emph{Queries under uncertainty.} Computing with intervals that can be resolved by queries goes back
-to Kahan~\cite{kahan}; Feder et al.~\cite{feder} study the median, and Erlebach and
-Hoffmann~\cite{survey} give a survey. Adaptive algorithms are compared there with the cheapest query
-set in hindsight, which is a minimum certificate in our terms. For the top-$k$ set as a whole this set is
+to Kahan~\cite{kahan}. Feder et al.~\cite{feder} study the median.
+Khanna and Tan~\cite{khanna} give adaptive probing algorithms for selection,
+sum and average under several precision requirements. A common benchmark
+in this literature~\cite{survey} is the cheapest query set in hindsight,
+which is a minimum certificate in our terms. For the top-$k$ set as a whole this set is
 easy to find, since one cut has to separate $T$ from the rest. Sui and Tang~\cite{suitang} study this
 case and its adaptive version in detail, and Diwan et al.~\cite{diwan} solve it for minimum-weight bases
 of matroids, which include the top-$k$ set. Merino and Soto~\cite{merino} find cheapest query sets for
@@ -560,61 +736,152 @@ certify a number that depends on the set, which can be possible long before the 
 task is to find a cheapest set from a given family, finding a cheapest certificate can be
 NP-hard~\cite{megow}, and for knapsack problems it is harder still~\cite{knapsack}. Olston and
 Widom~\cite{trapp} choose which values to refresh so that an aggregate, such as a sum or a maximum over
-all items, becomes precise enough.
+all items, becomes precise enough. In our interval problem the uncertainty
+in membership alone can change the total, even though every weight is known.
+
+\emph{Nearest-neighbor classification.}
+Liu, Moore and Gray~\cite{liu} use distance bounds to settle a classification
+before identifying all nearest neighbors. For a binary vote, a threshold
+on the number of positive neighbors is a one-list claim.
+Karla\v{s} et al.~\cite{karlas} minimize cleaning effort to make predictions
+on a validation set certain and develop a greedy strategy. Our cost model
+reveals one score per query, and our classification concerns the minimum
+cost of certifying a specified aggregate for a single ranking.
+
+\emph{Computing top-$k$ answers.}
+Chang and Hwang~\cite{chang} minimize expensive predicate evaluations
+when computing a ranked answer. Fagin, Lotem and Naor~\cite{fagin} study
+instance optimality under sorted and random access to attribute lists.
+In their model aggregation gives each object its ranking score. Here the
+scores determine membership, and a separate weight is summed over the
+selected objects. Mo et al.~\cite{mo} allocate a cleaning budget to reduce
+ambiguity in probabilistic top-$k$ answers. Our certificate must guarantee a
+claim for every completion, with no probabilities on the intervals.
+
+\emph{Aggregates over uncertain rankings.}
+Feng, Glavic and Kennedy~\cite{feng} bound the results of sorting,
+top-$k$ and window queries over uncertain data. Their framework can
+express a sum over the first $k$ rows. Ignoring correlations may widen
+aggregate bounds, as their windowed sum example illustrates.
+Drien et al.~\cite{drien} ask which tuples to probe to settle
+select-project-join-union queries, using Boolean provenance and
+estimated probabilities of tuple correctness. Here every item is
+present. We minimize the cost of revealing ranking scores so that a
+specified claim about the sum holds in every remaining order.
+
+\emph{Inverse optimization.}
+He, Zhang and Yao~\cite{he} study changes to edge weights that make a
+prescribed spanning tree minimum under a weighted Hamming cost.
+Li et al.~\cite{lipartial} require a prescribed forest to be contained
+in some maximum spanning tree after the changes. In our problem each
+disclosure fixes a score to its realized value, and the claim must
+hold for all completions of the undisclosed scores.
+
+\emph{Certainty under partial orders.}
+Amarilli et al.~\cite[Lemma~36]{amarilli} characterize when a positional accumulation
+has one value across all linear extensions using safe adjacent swaps. For a fixed
+$Q$, put $i$ ahead of $j$ when $L_i^Q>U_j^Q$. The possible top sets are exactly the
+size-$k$ initial segments of extensions of this order, by the endpoint test in
+Lemma~\ref{lem:variable}. Taking the contribution at position $j$ to be
+$d_i[j\le k]$ in the additive rationals, only swaps across the boundary of the
+first $k$ positions matter. Thus the fixed-information certainty question fits
+the swap criterion. Section~\ref{sec:exact} shows why all variable items in this
+interval setting share one weight under equality, and optimizes the disclosure cost.
 
 \emph{Comparing retrieval systems.} Carterette, Allan and Sitaraman~\cite{carterette} ask which documents
 should be judged to decide which of two retrieval systems has the higher average precision, and give a
 sufficient stopping condition. There the unknowns are relevance judgments, one for each document. Here
 they are scores, which interact because membership in $T$ depends on all of them.
+Kuboyama~\cite{kuboyama} studies minimum certificates and exact stopping for
+model choice with shared labels. In that setting each unknown binary label
+contributes a fixed coefficient to a risk difference. Here a query can change
+which other items enter the top set. For the decision to hold, all remaining
+rankings must meet the specified bound or bounds.
 
 \emph{Covering.} The hard cases contain unsplittable flow cover with two sizes, which is closely related
 to caching with pages of different sizes. That caching problem was shown to be strongly NP-hard by
 Chrobak et al.~\cite{chrobak}, and by Folwarczn\'y and Sgall~\cite{folwarczny} for page sizes
-$1,2,3$, who left the case of two sizes open. The manuscript of Vu-Le~\cite{vule} settles it.
+$1,2,3$, who left the case of two sizes open. Vu-Le's manuscript~\cite{vule}
+reports a proof for two sizes. Our reduction uses its construction and gives the
+arguments needed here in full.
 
 \section{Limits and open questions}
 
 A minimum certificate is found in hindsight. An algorithm that does not know the scores can be much
 worse. Let $k=1$, let $A$ consist of $n$ items with interval $[0,1]$, and let one further item have the
-known score $1/2$. If exactly one item of $A$ has a score above $1/2$, then one query proves
-$|T\cap A|\ge 1$, but every deterministic algorithm needs $n$ queries in the worst case, and every
-randomized one at least $(n+1)/2$ in expectation. The same gap is known for identifying
-$T$~\cite{suitang}.
+known score $1/2$. An algorithm must be correct on the whole box, without a promise
+that a high score exists. Consider outcomes with one score of $1$ in $A$ and the
+rest zero. One query proves $|T\cap A|\ge 1$ in hindsight. A deterministic procedure
+can be forced to try all $n$ items, since the all-zero completion remains possible
+until it finds the high score. A uniformly hidden high score has expected search
+position $(n+1)/2$ for any fixed order. Averaging over random bits gives this lower
+bound on some input for every zero-error randomized procedure.
 
-We leave three questions open. (1)~For two lists, how hard is it to certify the exact value of
-$|T\cap A|-|T\cap B|$, that is, both bounds at once? (2)~How well can the hard cases be approximated?
-The factor $4|W|$ only combines known results. (3)~How much can the running time for two lists be
-improved?
+For three equally spaced weights, can the factor two for joint interval
+certificates be improved? The exponent lower bound concerns exact
+optimization and leaves approximation open. Can the logarithmic factor
+for equality with unequal costs be removed? Can one approximate lower-bound
+certificates within a constant independent of $|W|$ in time polynomial
+also in $|W|$?
 
-Two warnings apply. The proofs have not been reviewed by an independent expert. And although the hardness
-proof is complete as written here, its main idea comes from a manuscript that is itself new and
-unreviewed.
+The proofs await independent review. The one-sided reduction adapts an
+unreviewed manuscript and includes all arguments needed here.
 
 \section*{Use of AI tools}
-Claude Opus 5.6 (Anthropic), used through Claude Code, developed the statements and proofs, wrote and
-ran the code, searched the literature, and drafted this text. The author set the task, and is
-responsible for the content.
+The author directed the research and takes responsibility for the manuscript.
+Claude (Anthropic) contributed to the derivation and initial proof of
+the interval-certificate theorem and to experimental implementation and
+execution. OpenAI Codex assisted with mathematical derivations, including
+the exact-value result, proof checks, literature searches, implementation,
+testing, and the integration and revision of the interval proofs.
 
-\section*{Code}
-The code for the algorithms, the checks and the example is available at
-\url{https://github.com/Mingsup/topk-minimum-certificates}, together with the scores and intervals used in
-the example. The trained models behind them are not included.
+\paragraph{Code and data.} The
+\href{https://github.com/Mingsup/topk-aggregate-certificates}{public GitHub repository}
+contains the source, algorithms, checks, scores and intervals used in this draft.
+It omits the trained models.
 
-\begin{thebibliography}{99}\setlength{\itemsep}{2pt}
+\begin{thebibliography}{99}\small
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}\setlength{\parsep}{0pt}
+\interlinepenalty=10000
+\bibitem{amarilli} A.~Amarilli, M.~L. Ba, D.~Deutch, and P.~Senellart.
+Computing possible and certain answers over order-incomplete data.
+\emph{Theoretical Computer Science}, 797:42--76, 2019.
 \bibitem{barnoy} A.~Bar-Noy, R.~Bar-Yehuda, A.~Freund, J.~Naor, and B.~Schieber. A unified approach to
 approximating resource allocation and scheduling. \emph{Journal of the ACM}, 48(5):1069--1090, 2001.
 \bibitem{carterette} B.~Carterette, J.~Allan, and R.~Sitaraman. Minimal test collections for retrieval
 evaluation. In \emph{SIGIR}, pp.~268--275, 2006.
+\bibitem{chang} K.~C.-C. Chang and S.-W. Hwang.
+\href{https://doi.org/10.1145/564691.564731}{Minimal probing: Supporting expensive predicates for top-$k$ queries}.
+In \emph{SIGMOD}, pp.~346--357, 2002.
+\bibitem{chen} J.~Chen, X.~Huang, I.~A. Kanj, and G.~Xia.
+Strong computational lower bounds via parameterized complexity.
+\emph{Journal of Computer and System Sciences}, 72(8):1346--1367, 2006.
 \bibitem{chrobak} M.~Chrobak, G.~J. Woeginger, K.~Makino, and H.~Xu. Caching is hard---even in the fault
 model. \emph{Algorithmica}, 63:781--794, 2012.
-\bibitem{cristi} A.~Cristi, M.~Mari, and A.~Wiese. Fixed-parameter algorithms for unsplittable flow
-cover. In \emph{STACS}, LIPIcs 154, pp.~42:1--42:17, 2020.
+\bibitem{cristi} A.~Cristi and A.~Wiese. Better approximations for general caching and
+UFP-cover under resource augmentation. In \emph{STACS}, LIPIcs 154, pp.~44:1--44:14, 2020.
+\bibitem{cygan} M.~Cygan, F.~V. Fomin, {\L}.~Kowalik, D.~Lokshtanov,
+D.~Marx, M.~Pilipczuk, M.~Pilipczuk, and S.~Saurabh.
+\emph{Parameterized Algorithms}. Springer, 2015.
 \bibitem{diwan} H.~Diwan, L.~Hellerstein, N.~Megow, and J.~Schl\"oter. Optimal verification of a
-minimum-weight basis in an uncertainty matroid. arXiv:2512.17116; extended abstract in \emph{STACS}, 2026.
+minimum-weight basis in an uncertainty matroid. In \emph{STACS}, LIPIcs 364,
+pp.~32:1--32:20, 2026.
+\bibitem{dw} R.~G. Downey and M.~R. Fellows.
+Fixed-parameter tractability and completeness II: On completeness for W[1].
+\emph{Theoretical Computer Science}, 141:109--131, 1995.
+\bibitem{drien} O.~Drien, M.~Freiman, A.~Amarilli, and Y.~Amsterdamer.
+\href{https://doi.org/10.1145/3589325}{Query-guided resolution in uncertain databases}.
+\emph{Proceedings of the ACM on Management of Data}, 1(2):180:1--180:27, 2023.
 \bibitem{survey} T.~Erlebach and M.~Hoffmann. Query-competitive algorithms for computing with
 uncertainty. \emph{Bulletin of the EATCS}, 116, 2015.
+\bibitem{fagin} R.~Fagin, A.~Lotem, and M.~Naor.
+\href{https://doi.org/10.1016/S0022-0000(03)00026-6}{Optimal aggregation algorithms for middleware}.
+\emph{Journal of Computer and System Sciences}, 66(4):614--656, 2003.
 \bibitem{feder} T.~Feder, R.~Motwani, R.~Panigrahy, C.~Olston, and J.~Widom. Computing the median with
 uncertainty. \emph{SIAM Journal on Computing}, 32(2):538--547, 2003.
+\bibitem{feng} S.~Feng, B.~Glavic, and O.~Kennedy.
+\href{https://doi.org/10.14778/3583140.3583151}{Efficient approximation of certain and possible answers for ranking and window queries over uncertain data}.
+\emph{PVLDB}, 16(6):1346--1358, 2023.
 \bibitem{folwarczny} L.~Folwarczn\'y and J.~Sgall. General caching is hard: even with small pages.
 \emph{Algorithmica}, 79:319--339, 2017.
 \bibitem{kuairec} C.~Gao, S.~Li, W.~Lei, J.~Chen, B.~Li, P.~Jiang, X.~He, J.~Mao, and T.-S.~Chua.
@@ -622,23 +889,50 @@ KuaiRec: A fully-observed dataset and insights for evaluating recommender system
 pp.~540--550, 2022.
 \bibitem{gjs} M.~R. Garey, D.~S. Johnson, and L.~Stockmeyer. Some simplified NP-complete graph problems.
 \emph{Theoretical Computer Science}, 1:237--267, 1976.
+\bibitem{he} Y.~He, B.~Zhang, and E.~Yao.
+\href{https://doi.org/10.1007/s10878-005-5486-1}{Weighted inverse minimum spanning tree problems under Hamming distance}.
+\emph{Journal of Combinatorial Optimization}, 9:91--100, 2005.
 \bibitem{henke} D.~Henke. The robust bilevel selection problem. \emph{Open Journal of Mathematical
 Optimization}, 6:4, 2025. arXiv:2401.03951.
 \bibitem{kahan} S.~Kahan. A model for data in motion. In \emph{STOC}, pp.~267--277, 1991.
+\bibitem{karlas} B.~Karla\v{s}, P.~Li, R.~Wu, N.~M. G\"urel, X.~Chu,
+W.~Wu, and C.~Zhang. Nearest neighbor classifiers over incomplete information:
+From certain answers to certain predictions. \emph{PVLDB}, 14(3):255--267, 2021.
+\bibitem{khanna} S.~Khanna and W.-C. Tan.
+\href{https://doi.org/10.1145/375551.375577}{On computing functions with uncertainty}.
+In \emph{PODS}, pp.~171--182, 2001.
+\bibitem{kuboyama} T.~Kuboyama. How many labels does model choice need?
+Certificates and budgets for selective prediction.
+\href{https://arxiv.org/abs/2609.18622}{arXiv:2609.18622}, 2026.
 \bibitem{fexipro} H.~Li, T.~N. Chan, M.~L. Yiu, and N.~Mamoulis. FEXIPRO: Fast and exact inner product
 retrieval in recommender systems. In \emph{SIGMOD}, pp.~835--850, 2017.
+\bibitem{lipartial} X.~Li, X.~Shu, H.~Huang, and J.~Bai.
+\href{https://doi.org/10.1007/s10878-019-00433-x}{Capacitated partial inverse maximum spanning tree under the weighted Hamming distance}.
+\emph{Journal of Combinatorial Optimization}, 38:1005--1018, 2019.
+\bibitem{liu} T.~Liu, A.~W. Moore, and A.~Gray. New algorithms for efficient
+high-dimensional nonparametric classification.
+\emph{Journal of Machine Learning Research}, 7:1135--1158, 2006.
 \bibitem{megow} N.~Megow and J.~Schl\"oter. Set selection under explorable stochastic uncertainty via
 covering techniques. In \emph{IPCO}, LNCS 13904, pp.~319--333, 2023.
 \bibitem{merino} A.~I. Merino and J.~A. Soto. The minimum cost query problem on matroids with uncertainty
 areas. In \emph{ICALP}, LIPIcs 132, pp.~83:1--83:14, 2019.
+\bibitem{mo} L.~Mo, R.~Cheng, X.~Li, D.~W. Cheung, and X.~S. Yang.
+\href{https://doi.org/10.1109/ICDE.2013.6544820}{Cleaning uncertain data for top-$k$ queries}.
+In \emph{ICDE}, pp.~134--145, 2013.
 \bibitem{trapp} C.~Olston and J.~Widom. Offering a precision-performance tradeoff for aggregation queries
-over replicated data. In \emph{VLDB}, 2000.
+over replicated data. In \emph{VLDB}, pp.~144--155, 2000.
 \bibitem{knapsack} J.~Schl\"oter. On the complexity of knapsack under explorable uncertainty: Hardness and
 algorithms. In \emph{ESA}, LIPIcs 351, pp.~6:1--6:15, 2025. arXiv:2507.02657.
 \bibitem{suitang} Y.~Sui and Y.~Tang. Certify the decision, not every score: Exact top-$k$ selection from
 few evaluations. arXiv:2610.14996, 2026.
-\bibitem{vule} T.-A. Vu-Le. Strong NP-completeness of offline caching with any two page sizes. Manuscript,
-December 2026. \url{https://github.com/vltanh/lean4-two-size-caching}.
+\bibitem{vule} T.-A. Vu-Le. Strong NP-completeness of offline caching with any two page sizes.
+\href{https://github.com/vltanh/lean4-two-size-caching/blob/1099567272704467442d2c5515b36d87787fc0c5/docs/paper/main.pdf}{Manuscript, December 2026, revision \texttt{1099567}}.
 \end{thebibliography}
+
+\clearpage
+\appendix
+\input{sweep.tex}
+\clearpage
+\input{width_dp.tex}
 
 \end{document}

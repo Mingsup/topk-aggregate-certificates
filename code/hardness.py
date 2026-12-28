@@ -6,6 +6,7 @@ Step 2  intervals with load limits            -> a certificate instance with wei
 A cover instance is a list of intervals (start event, end event, height) and, for every gap between
 consecutive events, the load that the intervals we do NOT query may have there."""
 import itertools
+from math import gcd
 
 import numpy as np
 from scipy.optimize import Bounds, LinearConstraint, milp
@@ -105,7 +106,12 @@ def cover_to_certificate(iv, need, x, y):
     """need[g]: height that must be queried in gap g; need[0] = need[-1] = 0. Heights are x or y.
     Height y becomes an item of weight +y whose lift range is the interval, height x an item of weight
     -x whose drop range is the interval. Known items adjust the deficit; neutral items fill the top k."""
-    assert x != y and need[0] == need[-1] == 0
+    if min(x,y) <= 0 or x == y or need[0] != 0 or need[-1] != 0:
+        raise ValueError("expected distinct positive heights and zero boundary demands")
+    # The proof uses coprime heights. For other integer heights every coverage
+    # is a multiple of their gcd, so round up before solving each congruence.
+    step = gcd(x,y)
+    need = [max(0, -(-int(v)//step)*step) for v in need]
     K = len(need) - 1
     at = {}
     for j, (s, e, h) in enumerate(iv):
@@ -116,10 +122,10 @@ def cover_to_certificate(iv, need, x, y):
         j, side = at[g - 1]
         plus = iv[j][2] == y
         jump = y if plus and side == "s" else -x if not plus and side == "e" else 0
-        w = 0
-        while (need[g] - need[g - 1] - jump + x * w) % y or need[g] - need[g - 1] - jump + x * w < 0:
-            w += 1
-        up = (need[g] - need[g - 1] - jump + x * w) // y
+        delta = need[g] - need[g - 1] - jump
+        start = max(0, -(delta // x))
+        w = next(q for q in range(start, start+y//step) if (delta+x*q) % y == 0)
+        up = (delta + x*w) // y
         for _ in range(w):
             line.append((("k", known), "all")); d["k", known] = -x; known += 1
         c = ("c", j)

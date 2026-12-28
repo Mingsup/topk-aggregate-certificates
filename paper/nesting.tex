@@ -1,0 +1,125 @@
+\section{Testing containment of minimum proofs}\label{sec:nesting}
+
+For two lists and unit costs, fix a one-sided target $v\le D(T)$. We ask whether
+some minimum certificate for this target is contained in some minimum equality
+certificate. All comparisons below refer to the same realized scores.
+Write $f(R)$ for the minimum size of a one-sided certificate using only queries
+from $R$. In the algorithm of Section~4, simply exclude unavailable
+queries from the covering choices, retaining all items in the initial deficits.
+Let $\mathcal E$ be the family of minimum equality certificates, choose
+$E_0\in\mathcal E$, and let $U=\bigcup_{E\in\mathcal E}E$. Then
+\[
+ f([N])\le f(U)\le\min_{E\in\mathcal E}f(E)\le f(E_0).
+\]
+Equality of the two outer terms proves existence. If $f(U)>f([N])$, no such
+pair exists. When $f(U)=f([N])<f(E_0)$, we test the families below.
+This screen left 420 tight lower bounds and 491 strict wins undecided.
+
+\paragraph{Representing the equality optima.}
+Retain every separating cut or cut pair of Section~6 attaining the
+global equality optimum. The argument for necessary cuts applies to each
+optimal certificate individually. At a separating cut the mandatory queries
+are the unique optimum for that cut. At a pair of cuts, take the mandatory
+queries outside $J$ and the three classes inside $J$ from Theorem~6.
+Let the classes be $X$ (drop only), $Y$ (lift only) and $B$ (both), with
+$z=|B|$, $s=\min(x,y,z)$ and $m=x+y-s$. Among the three classes one must
+choose $m$ items. The two requirements are then equivalent to the upper quotas
+\[
+ q_X=x-s,\qquad q_Y=y-s,\qquad q_B=z .
+\]
+Indeed, at least $x$ drops means at most $m-x$ lifts only, and similarly for
+the other requirement. Every partial choice respecting these quotas and the
+total cap $m$ extends to a full choice, as the available capacities sum to at
+least $m$. This gives the union by including all items with positive quota
+when $m>0$. To construct $E_0$ we take the first optimum in the program's cut
+order, prefer shared queries within its family, and break item ties by index.
+
+\paragraph{Integer feasibility.}
+For each retained family we ask whether at most $f([N])$ one-sided queries
+fit inside some member. Allow the mandatory queries and the three quota
+classes, with these quotas and their joint cap $m$ on the latter.
+For a separating cut allow only its mandatory queries.
+For each one-sided cell $[a,b]$ it suffices to enforce
+\[
+ \Phi_{-1}(b;Q)\ge v \quad\text{or}\quad
+ \Phi_0(a;Q)\ge v \quad\text{or}\quad
+ \Phi_1(a;Q)\ge v .
+\]
+Each alternative covers the cell by monotonicity or constancy. Necessity
+follows from extending the middle run to whole cells in
+Section~4. For each alternative use a binary activation variable
+and require the sum of the gains in~(2) to cover the nonnegative
+part of its initial deficit times that variable. At least one variable must
+be active in every cell. Items with identical gain columns and quota class
+can be grouped into one bounded integer count. A feasible family proves
+containment. We check positive solutions after rounding by constructing the
+two sets and re-evaluating the worst totals. We cross-check negative solver
+decisions combinatorially below.
+
+Of the 911 targets left by the screen, 19 were undecided in the initial
+integer runs. For these we fixed the last cell of the middle run in turn.
+The prefix and suffix need only be tested at the last prefix cell and first
+suffix cell. We discarded candidate runs when even all available queries
+failed a middle demand, or the cheapest two ends separately exceeded the
+budget after deducting the number of neutral items that could serve both.
+These are necessary tests. Within a fixed last cell we grouped the surviving
+starts by allowing the prefix or middle condition between their extreme
+positions, retaining the whole-cell disjunction there. This loses no feasible
+run and every accepted solution still certifies the bound.
+
+This resolved all 19. The first combinatorial pass settled 862 of the 911 targets.
+The additional search below settled the remaining 49. Both workflows agreed
+on each target. They share the equality families and initial screen.
+
+\paragraph{Combinatorial cross-check for neutral classes.}
+When $J$ consists of the neutral items, fix the two end cuts of the one-sided
+run and the numbers of positive and negative contributions as in
+Theorem~4. Let $A_1,A_2$ be the neutral items useful at the two ends,
+with remaining demands $d_1,d_2$. The maximum feasible number from any set $A$ is
+\[
+ \rho(A)=\min\left(m,\sum_{C\in\{X,Y,B\}}\min(q_C,|A\cap C|)\right).
+\]
+Put $s'=\min(d_1,d_2,\rho(A_1\cap A_2))$. A choice is possible precisely when
+\[
+ d_i\le\rho(A_i)\quad(i=1,2),\qquad
+ d_1+d_2-s'\le\rho(A_1\cup A_2).
+\]
+The minimum size is then $d_1+d_2-s'$. Necessity follows by counting.
+For sufficiency, take $s'$ common items subject to the quotas. If one demand
+is met, fill the other by the extension property within its set. Otherwise the
+chosen items exhaust the common capacity. In each class send its residual
+capacity to the two ends through arcs of capacities equal to the respective
+exclusive item counts. The three displayed tests, after subtracting $s'$,
+are exactly the capacity tests for either end alone or both together. An
+integral flow fills the remaining demands within the residual total cap.
+This computation changes only the neutral part of the one-sided algorithm.
+
+\paragraph{Combinatorial cross-check for nonzero classes.}
+For $J$ of weight $1$ or $-1$ we enumerate full choices subject to the quotas,
+keeping the other queries fixed. In a class of equal weight a query whose
+one-sided gain interval starts no later and ends no earlier than another's
+can replace that query everywhere
+by~(2). We can therefore prefer the containing interval within
+each quota class, breaking ties by index. If the replaced query occurs in the
+one-sided proof, replace it there as well. This preserves feasibility and size.
+Repetition terminates by ordering intervals by increasing left endpoint and
+decreasing right endpoint, then by index. This pruning preserves an optimum
+but need not leave polynomially many choices. The first pass tries at most
+50 choices or families per target and treats exhaustion of this work budget
+as inconclusive. We report a negative result only after ruling out every
+family or proving a strict lower bound.
+
+\paragraph{Completing the search.}
+For each remaining nonzero family, allow its entire union. If the minimum
+one-sided cost exceeds the budget even with these choices, discard the branch.
+Otherwise, if a class exceeds its quota, branch on omitting one item from that
+class. If only the total cap is exceeded, branch across all three classes.
+In either case we need only try inclusion-minimal gain intervals in each
+eligible class. Indeed, if a feasible choice omits a larger interval and
+uses a smaller one in the same class, exchanging them preserves the quotas
+and cannot reduce any gain. Break identical intervals by index.
+When no cap is exceeded, any feasible one-sided proof in the remaining set
+extends to an optimal equality proof by the quota argument. This search
+confirmed 40 negative and 9 positive decisions on the 49 remaining targets.
+It can take exponential time and uses the same family generator and
+one-sided optimizer as the first pass.

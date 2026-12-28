@@ -1,0 +1,51 @@
+\section{Fast sweep for unequal costs}\label{app:sweep}
+
+We complete the proof of Theorem~\ref{thm:exact} using the two cuts
+in~\eqref{eq:twocuts}. The goal is to avoid sorting through the entire
+weight class $J$ for each pair of cuts.
+
+Fix $w$ and a candidate $a$. Skip it if some $s_i\le a$ for $i\in P$ or if there
+are fewer than $x$ possible drops. Sweep $b$ through all ranks from $0$ to $a$,
+including ranks not in the candidate list. The mandatory cost for $P$ is fixed.
+Maintain the cost of members of $M$ with $U_i>b$ by subtracting a cost at each
+such upper endpoint. Evaluate the full solution only once all $s_i\le b$ in $M$,
+but maintain the optimum inside $J$ from the start.
+
+Write $X,Y,B$ for the sorted cost lists of the drops only, lifts only and both.
+For any such list $A$, let $A_j$ be its $j$-th cheapest cost, with $A_j=0$ for
+$j\le0$, and let $A[j]$ sum the cheapest $\max(0,j)$ costs. The cost inside $J$
+as a function of $h$ is
+\[
+ F(h)=B[h]+X[x-h]+Y[y-h],\qquad
+ \ell=\max(0,x-|X|,y-|Y|)\le h\le |B|=u .
+\]
+If this interval becomes empty we stop, since then fewer than $r$ realized scores
+in $J$ exceed $b$ and this cannot improve. On $\ell\le h<u$ the forward difference
+\[
+ \delta(h)=F(h+1)-F(h)=B_{h+1}-X_{x-h}-Y_{y-h}
+\]
+is nondecreasing. The leftmost minimizer is the first $h$ with $\delta(h)\ge0$,
+or $u$ if there is none.
+
+We show that this minimizer moves by at most two at each step. A rank belongs
+to only one item. Hence $y$ changes by at most one, $x$ is fixed, and each list
+has at most one insertion or deletion. In particular $|\ell'-\ell|\le2$ and
+$|u'-u|\le1$, where primes denote the next step. Let $h$ minimize $F$ leftmost.
+If $h+2\ge u'$ then $h'\le h+2$ immediately. Otherwise $h+2\ge\ell'$ and $h<u$.
+The one-edit bound on each sorted list gives
+\[
+ B'_{h+3}\ge B_{h+1},\qquad
+ X'_{x-h-2}\le X_{x-h},\qquad Y'_{y'-h-2}\le Y_{y-h}.
+\]
+Indeed, increasing a positive index by one offsets an insertion and decreasing
+it by one offsets a deletion. The zero convention and nonnegative costs handle
+nonpositive indices. Thus $\delta'(h+2)\ge\delta(h)\ge0$ and $h'\le h+2$.
+Interchanging the two feasible steps proves the other inequality.
+
+At $b=0$ no lift is needed or available and $h=0$. At each step inspect at most
+five candidate counts around the preceding minimizer, keeping the leftmost optimum.
+Maintain the three lists in balanced trees augmented by subtree counts and cost sums.
+Updates, order statistics and prefix sums cost $O(\log N)$ each. Initialization
+and the sweep therefore take $O(N\log N)$ per $a$. Across all weight classes there
+are at most $\sum_w 2n_w=2N$ choices of $a$. Retaining the best cuts and count
+and rebuilding the corresponding lists once gives the claimed bound and a witness.
