@@ -6,6 +6,8 @@ Mingrui Li · Research draft · 28 December 2026
 
 [Paper](paper/main.pdf) · [Approximation note](paper/group_rounding.pdf) · [Certificate reuse](paper/reuse_note.pdf) · [Source](paper/main.tex) · [中文说明](README.zh.md)
 
+**Related preprint** · [A 2-approximation for UFP-cover with at most two heights per edge](https://arxiv.org/abs/2612.46229v1) · [PDF](paper/ufp-cover/ufp-cover-two-heights-per-edge.pdf) · [LaTeX](paper/ufp-cover/ufp-cover-two-heights-per-edge.tex) · [BibTeX](paper/ufp-cover/citation.bib)
+
 Each item has a score that determines its rank and a weight that contributes to the total. If scores are expensive to obtain, which ones must we reveal to certify a claim about the total weight of the top k?
 
 For three unequally spaced weights, finding a cheapest proof of the **exact total** takes polynomial time. Finding a cheapest proof that the total is **at least the same value** is NP-hard.
@@ -27,6 +29,14 @@ For three unequally spaced weights, finding a cheapest proof of the **exact tota
 The [separate proof](paper/group_rounding.pdf) gives proposed factors of 2m−4 for a lower bound and 2m−2 for a joint interval, for a fixed set of m ≥ 3 weights. For three unequally spaced weights these are 2 and 4. For equally spaced triples the paper already gives 1 and 2. The note awaits independent review and has not replaced Proposition 1.
 
 Run `python code/check_group_rounding.py 200` to repeat the [small-instance checks](results/check_group_rounding.txt). They use an optimal certificate to choose one branch and test rounding on that branch. The [test program](code/check_group_rounding.py) also checks instances constructed to have fractional solutions.
+
+## UFP-cover preprint
+
+Mingrui Li · [arXiv:2612.46229v1](https://arxiv.org/abs/2612.46229v1) [cs.DS] · 29 December 2026 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+This separate paper applies Lemma 1 of the [approximation note](paper/group_rounding.pdf) to weighted unsplittable flow cover on a path. For each fixed positive integer p, the algorithm gives a deterministic polynomial-time p-approximation if at most p distinct task heights occur on any edge. For p = 2 the pair of heights may vary from edge to edge, and the path can contain arbitrarily many heights overall.
+
+The [v1 files](paper/ufp-cover/) include the PDF distributed by arXiv and the original TeX source with its build settings. To rebuild, run `pdflatex ufp-cover-two-heights-per-edge.tex` twice in that directory. The figure is drawn in TikZ.
 
 ## Contents
 

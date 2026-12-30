@@ -6,9 +6,19 @@ Mingrui Li · 研究草稿 · 2026 年 12 月 28 日
 
 [英文论文](paper/main.pdf) · [近似算法证明稿](paper/group_rounding.pdf) · [证书复用补充说明](paper/reuse_note.pdf) · [主文源码](paper/main.tex) · [核验记录](REVIEW.zh.md) · [English](README.md)
 
+**相关预印本** · [每条边至多有两种高度时的 UFP-cover 2 倍近似](https://arxiv.org/abs/2612.46229v1) · [PDF](paper/ufp-cover/ufp-cover-two-heights-per-edge.pdf) · [LaTeX 源码](paper/ufp-cover/ufp-cover-two-heights-per-edge.tex) · [BibTeX](paper/ufp-cover/citation.bib)
+
 三种权重不等距时，寻找证明总值**恰好等于真值**的最低成本方案可以在多项式时间完成。把要求放宽为**至少达到同一个真值**，寻找最低成本方案却是 NP 难的。
 
 每次查询揭示一个精确分数，其他分数在各自区间内独立变化，同分时下标小的优先。已知实际分数后回看，要让所有可能的 Top-k 的总权重满足一个下界、精确等于真值，或落在指定区间内，最少要付出多少查询成本？
+
+## 路径覆盖预印本
+
+Mingrui Li · [arXiv:2612.46229v1](https://arxiv.org/abs/2612.46229v1) [cs.DS] · 2026 年 12 月 29 日 · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+这篇独立预印本把[近似算法证明稿](paper/group_rounding.pdf)的引理 1 用于带权路径覆盖。对任意固定正整数 p，只要每条边上至多出现 p 种任务高度，就有确定性多项式时间 p 倍近似算法。取 p = 2 时，每条边上的两种高度可以不同，整条路径的高度种类数没有上限。
+
+[v1 目录](paper/ufp-cover/)保存了 arXiv 公开的 PDF、TeX 源码和编译配置。在该目录下运行两次 `pdflatex ufp-cover-two-heights-per-edge.tex` 即可重新编译，插图由 TikZ 绘制。
 
 ## 主要结果
 
